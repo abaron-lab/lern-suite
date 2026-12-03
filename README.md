@@ -11,7 +11,7 @@ Atrium begleitet beide Bände von **ROMA A** (Lektionen 1–30) mit selbst erste
 - Eine Satz-Werkstatt mit 90 Sätzen zu den Grammatikthemen aller Lektionen: Prädikat und Subjekt finden, Übersetzungen aus Wortkarten bauen. Ein Satz ist in jeder Tagesrunde.
 - Merkhilfen aus Fremdwörtern für rund 400 Vokabeln (*aqua* → Aquarium) und Vorlesen über die Sprachausgabe des Browsers.
 - Gemeinsam lernen: Abfragen durch Eltern (sie sehen die Lösung und werten), ein Lateinduell zu zweit an einem Gerät (ohne Einfluss auf den Lernstand) und ein Wochenbericht zum Teilen.
-- Bilder zum Lernfortschritt: ein Wappenbild pro Lektion (grau, mit Siegel golden, mit Meistersiegel im Lorbeerkranz) und eine Stadt Rom, die mit den Siegeln um neun Bauwerke wächst. Alle Bilder sind Strichzeichnungen in `atrium/emblems.js`.
+- Bilder zum Lernfortschritt: ein Wappenbild pro Lektion (grau, mit Siegel golden, mit Meistersiegel im Lorbeerkranz) und eine Stadt Rom, die mit den Siegeln um neun Bauwerke wächst. Die Bilder in `atrium/emblems.js` sind vorläufige Platzhalter und müssen ersetzt werden (siehe `OFFENE_PUNKTE.md`).
 - Klassenarbeits-Modus: Datum und Lektionen eintragen, Countdown auf der Übersicht, jede Karte aus dem Stoff kommt spätestens am Vortag noch einmal dran. Bei 80 % sicheren Wörtern gibt es einen Münzbonus.
 - Ein Lernweg mit einem Siegel pro Lektion (der Lektionscheck prüft Wörter, Grammatik und Formen) und einer Urkunde zum Abschluss.
 - Der Fortschritt zeigt, wie viele Wörter pro Lektion sicher sitzen, und listet wackelige Aufgaben zum gezielten Üben. Mit Siegel und 80 % sicheren Wörtern wird ein Lektionssiegel zum Meistersiegel.

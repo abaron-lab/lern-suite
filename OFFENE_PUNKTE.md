@@ -2,6 +2,8 @@
 
 ## Bilder zum Lernfortschritt in gemalter Qualität neu erstellen
 
+> **Platzhalter:** Die jetzigen Lektionswappen und die Stadtansicht sind vorläufig und **müssen ersetzt werden**.
+
 **Stand:** Die Lektionswappen und die Stadt „Dein Rom wächst“ (PR #5, `atrium/emblems.js`) sind nur einfache Strichzeichnungen. Neben den gemalten Bildern des Spiels (`forum.webp`, `arena.webp`, `funde.webp`, `vitrine-*.webp`, `spiele.webp`) wirken sie deutlich schwächer. Sie sollen mit einem anderen Werkzeug (geplant: GPT Codex mit Bildgenerierung) neu gemacht werden.
 
 **Stil:** wie die vorhandenen Bilder: gemalt und realistisch, warmes Gold und Ocker auf dunklem Grund (#131515 bis #1c1e1e), Lichtakzent #f3ad77. Als WebP in `atrium/assets/` ablegen. `tools/build-offline.py` bindet `assets/*.webp` automatisch in die Offline-Datei ein.
