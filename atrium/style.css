@@ -101,3 +101,12 @@ main{padding-bottom:calc(42px + env(safe-area-inset-bottom, 0px))}
   .brand{font-size:25px;gap:7px}
   .brand img{width:27px;height:27px}
 }
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.typed-answer{display:grid;gap:12px}
+.typed-answer .typed-input{width:100%;font-size:1.1rem;min-height:48px}
+.typed-input:disabled{opacity:1}
+.typed-input.right{border-color:#93bba0;background:#27382b}
+.typed-input.wrong{border-color:#df9c93;background:#3b2927}
+.retry-tag{margin-left:8px}
+.question-box .milestone{margin-top:14px}

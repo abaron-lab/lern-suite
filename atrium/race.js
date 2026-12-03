@@ -33,7 +33,7 @@ function raceCard(days){
     '<div class="help-label"><h2>Wagenrennen</h2>'+helpLink('spiele')+'</div><p>Weiche auf drei Spuren den Hindernissen aus und fahr 60 Sekunden gegen zwei Gespanne.</p>'+
     (found<9
       ? '<p>Decke alle neun Fundstücke einer Themenvitrine auf.</p><span class="smalltag">'+found+' / 9 Fundstücke in deiner vollsten Vitrine</span>'
-      : '<p><strong>'+count(raceCoins(),'Münze','Münzen')+'</strong> · Jede richtige Lernantwort bringt eine Münze.</p>'+
+      : '<p><strong>'+count(raceCoins(),'Münze','Münzen')+'</strong> · Richtige Antworten bringen Münzen: angekreuzt eine, eingetippt zwei.</p>'+
         (state.raceRecord ? '<p>Streckenrekord: '+state.raceRecord+' m</p>' : '')+raceOffer())+
     '</section>';
 }

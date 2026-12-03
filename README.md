@@ -4,7 +4,8 @@
 
 Atrium begleitet beide Bände von **ROMA A** (Lektionen 1–30) mit selbst erstellten Übungen zu Wortschatz und Grammatik. In der Übersicht lässt sich die aktuelle Unterrichtslektion einstellen. Die Vorauswahl ist **Lektion 9 „Flucht aus Pompeji“**.
 
-- Acht Aufgaben pro Tagesrunde, mit Wiederholungen und eigenen Vokabeln.
+- Zehn Aufgaben pro Tagesrunde: fällige Wiederholungen zuerst, dazu wenige neue Wörter. Falsch gelöste Aufgaben kommen am Rundenende noch einmal.
+- Neue Vokabeln werden angekreuzt. Sobald ein Wort zweimal gewusst wurde, wird es eingetippt. Falsche Antworten haben dieselbe Wortart, oft auch ein ähnlich aussehendes Wort.
 - Ein Lernweg mit einem Siegel pro Lektion und einer Urkunde zum Abschluss.
 - Wagenrennen, fünf weitere Minispiele, 45 römische Fundstücke und eine Galerie für eigene Bodenmosaike.
 
@@ -19,6 +20,8 @@ python3 -m http.server --directory atrium 8000
 ```
 
 Dann [localhost:8000](http://localhost:8000) öffnen. Im Gastmodus speichert Atrium den Lernfortschritt lokal im Browser und pro App-Adresse.
+
+Nach Änderungen an `atrium/` die Offline-Datei mit `python3 tools/build-offline.py` neu erzeugen.
 
 ### Grundlagen
 

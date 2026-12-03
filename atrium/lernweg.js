@@ -24,8 +24,15 @@ function passport(){
     '<div class="section-heading"><h2>Die Lektionen</h2></div><div class="actions pass-tabs">'+[1,2].map(b=>'<button class="soft" aria-pressed="'+(b===band)+'" data-prize="band:'+b+'">'+(b===1?'Lektionen 1–15':'Lektionen 16–30')+'</button>').join('')+'</div><div class="library">'+cards+'</div>';
 }
 function recordRound(s){
-  const score=s.questions.reduce((total,q,i)=>total+(s.answers[i]===q.answer?1:0),0);
-  const round={title:s.title,n:s.questions.length,score,date:today()};
+  const firstTries=s.questions.filter(q=>!isRetry(q)).length;
+  const retries=s.questions.map((q,i)=>[q,i]).filter(([q])=>isRetry(q));
+  const round={title:s.title,n:firstTries,score:firstTryScore(s),date:today()};
+  if(retries.length){round.retries=retries.length;round.retryScore=retries.filter(([,i])=>isRight(s,i)).length}
+  const score=round.score;
+  if((s.kind==='daily'||s.kind==='review')&&s.dueAtStart>0&&!due().length&&state.clearedDay!==today()){
+    state.clearedDay=today();round.cleared=true;
+    if(raceUnlockProgress()===9){state.raceCoins=raceCoins()+clearBonus;round.clearCoins=clearBonus}
+  }
   if(s.checkLesson){
     round.checkLesson=s.checkLesson;round.passed=score>=6;
     if(round.passed){

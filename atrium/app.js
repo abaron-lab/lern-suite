@@ -59,7 +59,7 @@ function intro(title,sub,side=''){return '<section class="intro"><div><div class
 function week(){const day=(new Date().getDay()+6)%7;let labels=['Mo','Di','Mi','Do','Fr','Sa','So'];let n=Math.min(8,state.days[today()]||0);
 return '<aside class="week"><div class="panel-title">'+ic('calendar')+'<h2>Deine Lernwoche</h2></div><div class="streak"><span class="flame">'+ic('flame')+'</span><div><strong>'+count(streak(),'Tag','Tage')+' in Folge</strong><small>'+((state.days[today()]||0)>0?'Heute schon gelernt':streak()?'Heute weiterlernen':'Heute beginnt deine Lernserie')+'</small></div></div><div class="days">'+labels.map((a,i)=>{let d=today(i-day),done=!!state.days[d];return '<div class="day '+(i===day?'today ':'')+(done?'done':'')+'" aria-label="'+a+(i===day?', heute':'')+(done?', gelernt':', offen')+'"><i>'+(done?ic('check'):'')+'</i>'+a+'</div>'}).join('')+'</div><div class="goal"><div class="goal-label"><span class="help-label">Tagesziel'+helpLink('tagesziel')+'</span><span>'+n+' / 8 Aufgaben</span></div><div class="track"><i style="width:'+n*12.5+'%"></i></div></div></aside>'}
 function area(link,cls,icon,title,desc,foot){return '<a class="area '+cls+'" href="#'+link+'"><div class="tile">'+ic(icon)+'</div><h3>'+title+'</h3><p>'+desc+'</p><div class="card-foot">'+foot+'</div></a>'}
-function overview(){let ongoing=state.session;const pool=studyPool();return intro('Dein Lernraum','Salve! Bereit für eine kleine Runde Latein?',selectedLesson())+'<div class="primary-grid"><section class="hero"><img class="art" src="assets/forum.webp" alt=""><div class="hero-content"><div class="eyebrow">'+ic('sun')+' Tägliches Training</div><h2>Deine Tagesrunde</h2><p>Frische deine Vokabeln auf und übe die Grammatik deiner Lektion.</p><div class="meta"><span>'+ic('clock')+' ca. 5 Min.</span><span>'+ic('stack')+' 8 Aufgaben</span></div>'+cta(ongoing?'Runde fortsetzen':'Training starten',ongoing?'resume':'daily')+'</div></section>'+week()+'</div>'+rewardOverview()+'<div class="section-heading"><h2>Deine Lernbereiche</h2></div><div class="areas">'+area('vokabeln','','book','Vokabeln','Übe lateinische Wörter und ihre Bedeutungen.',count(pool.filter(c=>c.kind==='v').length,'Vokabel','Vokabeln')+' im Lernset')+area('grammatik','blue','temple','Grammatik','Entdecke Formen, Endungen und Satzbau.',(state.scope==='current'?'Lektion '+state.lesson:count(state.lesson,'Lektion','Lektionen')+' freigeschaltet'))+area('wiederholen','purple','repeat','Wiederholen','Festige, was du schon einmal gelernt hast.',count(due().length,'Aufgabe','Aufgaben')+' fällig')+'</div><div class="statusline">'+ic('book')+' '+(state.scope==='current'?'Nur Lektion ':'Lernstoff bis Lektion ')+state.lesson+' <button class="textbtn" data-act="settings">Anpassen</button></div>'}
+function overview(){let ongoing=state.session;const pool=studyPool();return intro('Dein Lernraum','Salve! Bereit für eine kleine Runde Latein?',selectedLesson())+'<div class="primary-grid"><section class="hero"><img class="art" src="assets/forum.webp" alt=""><div class="hero-content"><div class="eyebrow">'+ic('sun')+' Tägliches Training</div><h2>Deine Tagesrunde</h2><p>'+roundPreview(pool)+'</p><div class="meta"><span>'+ic('clock')+' ca. 6 Min.</span><span>'+ic('stack')+' 10 Aufgaben</span></div>'+cta(ongoing?'Runde fortsetzen':'Training starten',ongoing?'resume':'daily')+'</div></section>'+week()+'</div>'+rewardOverview()+'<div class="section-heading"><h2>Deine Lernbereiche</h2></div><div class="areas">'+area('vokabeln','','book','Vokabeln','Übe lateinische Wörter und ihre Bedeutungen.',count(pool.filter(c=>c.kind==='v').length,'Vokabel','Vokabeln')+' im Lernset')+area('grammatik','blue','temple','Grammatik','Entdecke Formen, Endungen und Satzbau.',(state.scope==='current'?'Lektion '+state.lesson:count(state.lesson,'Lektion','Lektionen')+' freigeschaltet'))+area('wiederholen','purple','repeat','Wiederholen','Festige, was du schon einmal gelernt hast.',count(due().length,'Aufgabe','Aufgaben')+' fällig')+'</div><div class="statusline">'+ic('book')+' '+(state.scope==='current'?'Nur Lektion ':'Lernstoff bis Lektion ')+state.lesson+' <button class="textbtn" data-act="settings">Anpassen</button></div>'}
 function vocab(){let words=studyPool().filter(c=>c.kind==='v').sort((a,b)=>b.lesson-a.lesson);return intro('Vokabeln','Grundwortschatz und eigene Wörter für deinen Lernstoff.',selectedLesson())+'<section class="sheet"><div class="row"><h2>Dein Wortschatz</h2><div class="actions">'+soft('Wort ergänzen','add','plus')+cta('Vokabeln üben','vtrain')+'</div></div><label class="field">Wort suchen<input class="filter" id="search" type="search" placeholder="Latein oder Deutsch"></label><div class="library" id="wordlist">'+wordList(words)+'</div></section>'}
 function wordList(words){return words.map(w=>'<div class="entry"><div><small class="word-lesson">Lektion '+w.lesson+'</small><strong lang="la">'+esc(w.latin)+'</strong></div><span>'+esc(w.de)+'</span></div>').join('')||'<p>Kein passendes Wort gefunden.</p>'}
 function gram(){return intro('Grammatik','Übe die Grammatik deiner Auswahl oder starte eine einzelne Lektion.',selectedLesson())+'<section class="sheet">'+chapterNote(state.lesson)+'</section><section class="sheet"><div class="row"><h2>Deine Lektionen</h2>'+cta('Grammatik üben','gtrain')+'</div><div class="library">'+lessons.slice(0,state.lesson).map((t,i)=>state.scope==='current'&&i+1!==state.lesson?'':'<button class="entry" data-act="lesson-'+(i+1)+'"><div><span>Lektion '+(i+1)+'</span><br><strong>'+lessonTitles[i]+'</strong><br><span>'+t+'</span></div>'+ic('play')+'</button>').reverse().join('')+'</div></section>'}
@@ -152,7 +152,11 @@ const helpTopics={
   unterricht:['Wie stelle ich meine Unterrichtslektion ein?',
     'Tippe in der Übersicht auf „Deine Unterrichtslektion“. Wähle die Geschichte, bei der ihr gerade in der Klasse seid, und tippe auf „Lernstoff speichern“.'],
   wiederholen:['Was passiert, wenn ich falsch antworte?',
-    'Atrium zeigt dir die richtige Lösung und erklärt sie dir. In der Übersicht kannst du unter „Wiederholen“ die Aufgabe noch einmal üben.'],
+    'Atrium zeigt dir die richtige Lösung und erklärt sie dir. Am Ende der Runde bekommst du die Aufgabe noch einmal. Am nächsten Tag kommt sie wieder dran.',
+    'Richtig gelöste Aufgaben kommen mit wachsendem Abstand zurück: nach 1, 3, 7, 14 und 30 Tagen. So bleibt das Gelernte lange im Gedächtnis.'],
+  eintippen:['Warum muss ich manchmal tippen?',
+    'Neue Wörter wählst du zuerst aus mehreren Antworten aus. Sobald du ein Wort zweimal gewusst hast, tippst du die Antwort selbst ein. Selbst aufschreiben trainiert dein Gedächtnis stärker als Ankreuzen.',
+    'Groß- und Kleinschreibung, Artikel und kleine Tippfehler im Deutschen sind egal. Lateinische Wörter müssen richtig geschrieben sein. Wenn deine deutsche Bedeutung dasselbe meint, tippe auf „Meine Antwort meint dasselbe“.'],
   tagesziel:['Was ist ein Tagesziel?',
     'Beantworte an einem Tag acht Aufgaben. Auch falsche Antworten zählen. In der Übersicht siehst du bei „Deine Lernwoche“, wie viele Aufgaben dir heute noch fehlen.',
     'Morgen kannst du dir ein neues Tagesziel holen. Du kannst auch einen Tag Pause machen. Deine bisherigen Tagesziele bleiben erhalten.'],
@@ -161,7 +165,7 @@ const helpTopics={
     'Ein Häkchen im Lernweg zeigt dir, welche Lektionen du schon geschafft hast.'],
   spiele:['Wie schalte ich ein Spiel frei?',
     'Schau auf die Spielkarten in der Schatzkammer. Dort steht zum Beispiel „5 Siegel oder 7 Tagesziele“. Sobald du fünf Siegel gesammelt oder an sieben Tagen dein Tagesziel erreicht hast, kannst du spielen.',
-    'Für das Wagenrennen deckst du alle neun Fundstücke einer Vitrine auf. An jedem Tag mit vier beantworteten Aufgaben kannst du einen Fund aufdecken. Deine erste Fahrt ist gratis. Ab der Freischaltung bringt jede richtige Lernantwort eine Münze. Jede weitere Fahrt kostet acht Münzen.']
+    'Für das Wagenrennen deckst du alle neun Fundstücke einer Vitrine auf. An jedem Tag mit vier beantworteten Aufgaben kannst du einen Fund aufdecken. Deine erste Fahrt ist gratis. Ab der Freischaltung bringt jede richtige Antwort beim ersten Versuch eine Münze, eine eingetippte sogar zwei. Hast du alle fälligen Aufgaben aufgefrischt, gibt es einmal am Tag drei Extramünzen. Jede weitere Fahrt kostet acht Münzen.']
 };
 
 function helpLink(topic){
@@ -198,20 +202,8 @@ document.addEventListener('change',e=>{
 function addWord(){showDialog(dialogTitle('Eigene Vokabel')+'<form id="wordform"><p>Ergänze ein Wort aus deinem Buch oder Heft.</p><label class="field">Latein<input class="filter" name="latin" maxlength="90" required></label><label class="field">Deutsch<input class="filter" name="de" maxlength="140" required></label><label class="field">Lektion<select class="filter select" name="lesson">'+lessons.slice(0,state.lesson).map((t,i)=>'<option '+(i+1===state.lesson?'selected':'')+' value="'+(i+1)+'">'+(i+1)+'</option>').join('')+'</select></label><p class="form-error" role="alert" id="err"></p><button class="btn">Vokabel speichern</button></form>')}
 function ordered(pool){return mixed(pool).sort((a,b)=>priority(a)-priority(b))}
 function priority(c){let p=state.cards[c.id];if(!p)return 1;if(p.due<=today())return 0;return 2}
-function makeQ(c,wordPool=studyPool()){if(c.kind==='g')return {id:c.id,label:'Grammatik · Lektion '+c.lesson,prompt:c.prompt,answer:c.correct,options:mixed([c.correct,...c.wrong]),why:c.why};
-const reverse=Math.random()<.28,from=reverse?'de':'latin',to=reverse?'latin':'de';
-const senses=w=>w.de.toLowerCase().split(',').map(s=>s.trim());
-const distractors=[...new Set(mixed(wordPool.filter(w=>w.kind==='v'&&w[from]!==c[from]&&!senses(w).some(s=>senses(c).includes(s)))).map(w=>w[to]))].filter(x=>x!==c[to]).slice(0,2);
-return {id:c.id,label:'Vokabeln · Lektion '+c.lesson,prompt:reverse?'Wie heißt „'+c.de+'“ auf Latein?':'Was bedeutet „'+c.latin+'“?',answer:c[to],options:mixed([c[to],...distractors]),why:c.latin+' bedeutet „'+c.de+'“.'}}
+function makeQ(c,wordPool=studyPool()){if(c.kind==='g')return {id:c.id,label:'Grammatik · Lektion '+c.lesson,prompt:c.prompt,answer:c.correct,options:mixed([c.correct,...c.wrong]),why:c.why};return vocabQuestion(c,wordPool)}
 function begin(type){if(state.session){showDialog(dialogTitle('Runde fortsetzen?')+'<p>Du hast noch eine angefangene Runde. Bereits beantwortete Aufgaben zählen zu deinem Lernziel.</p><div class="actions">'+cta('Fortsetzen','resume')+soft('Neue Runde beginnen','replace-'+type)+'</div>');return}launch(type)}
-function dailyFour(pool){
-  if(state.scope==='current')return ordered(pool).slice(0,4);
-  const focus=ordered(pool.filter(c=>c.lesson===state.lesson)).slice(0,2);
-  const older=pool.filter(c=>c.lesson<state.lesson);
-  const rest=ordered(older).slice(0,4-focus.length);
-  const ids=new Set([...focus,...rest].map(c=>c.id));
-  return [...focus,...rest,...ordered(pool.filter(c=>!ids.has(c.id)))].slice(0,4);
-}
 function launch(type){const pool=type==='review'?available():studyPool();let chosen,title;
 let checkLesson;
 if(type.startsWith('check-')){
@@ -221,11 +213,11 @@ if(type.startsWith('check-')){
   const forms=ordered(chapter.filter(c=>c.kind==='g')).slice(0,4);
   chosen=words.flatMap((w,i)=>[w,forms[i]]);title='Lektionscheck · L'+checkLesson;
 }
-else if(type==='daily'){const v=dailyFour(pool.filter(w=>w.kind==='v')),g=dailyFour(pool.filter(w=>w.kind==='g'));chosen=v.flatMap((w,i)=>[w,g[i]]).filter(Boolean);title='Tagesrunde'}
-else{let single=type.startsWith('lesson-');let cards=type==='review'?due():pool.filter(w=>single?w.kind==='g'&&w.lesson===Number(type.slice(7)):w.kind===(type==='vtrain'?'v':'g'));chosen=ordered(cards).slice(0,8);title=single?'Grammatik · Lektion '+type.slice(7):({review:'Wiederholung',vtrain:'Vokabeltraining',gtrain:'Grammatiktraining'})[type]}
-if(!chosen.length){go('wiederholen');return}const wordPool=checkLesson?bank().filter(c=>c.lesson===checkLesson):studyPool();state.session={title,checkLesson,questions:chosen.map(c=>makeQ(c,wordPool)),index:0,answers:[]};save();go('training')}
-function training(){let s=state.session;if(!s)return overview();let q=s.questions[s.index],selected=s.answers[s.index],answered=selected!==undefined;
-return '<div class="question-box"><button class="back" data-act="pause">Runde pausieren</button><section class="sheet"><div class="row"><span class="eyebrow">'+esc(s.title)+'</span><span class="muted">Aufgabe '+(s.index+1)+' / '+s.questions.length+'</span></div><div class="track"><i style="width:'+100*s.index/s.questions.length+'%"></i></div><span class="smalltag">'+q.label+'</span><h1>'+esc(q.prompt)+'</h1><div class="choices">'+q.options.map((o,i)=>'<button class="choice '+(answered?(o===q.answer?'right':o===selected?'wrong':''):'')+'" data-act="answer-'+i+'" '+(answered?'disabled':'')+'>'+esc(o)+'</button>').join('')+'</div>'+(answered?'<div class="feedback" role="status"><strong>'+(selected===q.answer?'Richtig gelöst!':'Die richtige Antwort lautet „'+esc(q.answer)+'“.')+'</strong><p>'+esc(q.why)+'</p>'+'</div><div class="actions training-actions">'+cta(s.index+1===s.questions.length?'Ergebnis ansehen':'Nächste Aufgabe','next','check')+rewardMilestone()+'</div>':'')+'</section></div>'}
+else if(type==='daily'){chosen=dailyRound(pool);title='Tagesrunde'}
+else{let single=type.startsWith('lesson-');let cards=type==='review'?due():pool.filter(w=>single?w.kind==='g'&&w.lesson===Number(type.slice(7)):w.kind===(type==='vtrain'?'v':'g'));chosen=ordered(cards).slice(0,type==='review'?10:8);title=single?'Grammatik · Lektion '+type.slice(7):({review:'Wiederholung',vtrain:'Vokabeltraining',gtrain:'Grammatiktraining'})[type]}
+if(!chosen.length){go('wiederholen');return}const wordPool=checkLesson?bank().filter(c=>c.lesson===checkLesson):studyPool();state.session={title,checkLesson,kind:type,dueAtStart:due().length,questions:chosen.map(c=>makeQ(c,wordPool)),index:0,answers:[]};save();go('training')}
+function training(){let s=state.session;if(!s)return overview();const answered=s.answers.length>s.index;
+return '<div class="question-box"><button class="back" data-act="pause">Runde pausieren</button><section class="sheet"><div class="row"><span class="eyebrow">'+esc(s.title)+'</span><span class="muted">Aufgabe '+(s.index+1)+' / '+s.questions.length+'</span></div><div class="track"><i style="width:'+100*s.index/s.questions.length+'%"></i></div>'+questionView(s)+(answered?'<div class="actions training-actions">'+cta(s.index+1===s.questions.length?'Ergebnis ansehen':'Nächste Aufgabe','next','check')+rewardMilestone()+'</div>':'')+'</section></div>'}
 function revealTrainingAction(button){
   if(!button)return;
   button.focus({preventScroll:true});
@@ -238,27 +230,17 @@ function revealTrainingAction(button){
 function answer(i){
   const session=state.session;
   if(!session||session.answers.length>session.index)return;
-  const question=session.questions[session.index], selected=question.options[i];
+  const question=session.questions[session.index], selected=question.options?.[i];
   if(selected===undefined)return;
-  const correct=selected===question.answer;
-  session.answers.push(selected);
-  if(correct&&raceUnlockProgress()===9)state.raceCoins=raceCoins()+1;
-
-  const oldLevel=state.cards[question.id]?.level??0;
-  const level=correct?Math.min(oldLevel+1,5):0;
-  state.cards[question.id]={level,due:today([0,1,3,7,14,30][level])};
-  const day=today();
-  state.dayResults??=dailyAnswerResults();
-  const results=state.dayResults[day]??={correct:0,incorrect:0};
-  results[correct?'correct':'incorrect']++;
-  state.days[day]=(state.days[day]||0)+1;
-  save();
-  render(false);
-  revealTrainingAction(main.querySelector('[data-act="next"]'));
+  settleAnswer(selected,selected===question.answer);
 }
 function next(){let s=state.session;if(!s||s.answers.length!==s.index+1)return;if(s.index<s.questions.length-1){s.index++;save();render();return}recordRound(s);state.session=null;save();go('ergebnis')}
-function result(){let r=state.rounds.at(-1);if(!r)return overview();return '<div class="question-box"><section class="sheet"><div class="eyebrow">'+ic('check')+' Runde abgeschlossen</div><h1 class="result-title">Bene factum! Gut gemacht.</h1><div class="result-score">'+r.score+' / '+r.n+'</div><p>Aufgaben richtig gelöst. '+(r.score<r.n?'Die schwierigen Aufgaben findest du unter „Wiederholen“.':'Diese Aufgaben kommen später zur Wiederholung zurück.')+'</p>'+checkResult(r)+rewardMilestone()+'<div class="actions spaced">'+cta('Zur Übersicht','home','grid')+(due().length?soft('Wiederholen','review'):'')+'</div></section></div>'}
-function render(reset=true){let r=getRoute();document.querySelector('#nav').innerHTML=pages.map(([url,t,icon])=>'<a href="#'+url+'" '+(url===r?'class="active" aria-current="page"':'')+'>'+ic(icon)+t+'</a>').join('');main.innerHTML=({uebersicht:overview,vokabeln:vocab,grammatik:gram,fortschritt:progress,schatzkammer:collection,lernweg:passport,wiederholen:review,training,ergebnis:result}[r]||overview)();if(reset){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});if(r==='training')revealTrainingAction(main.querySelector('[data-act="next"]'))}}
+function result(){let r=state.rounds.at(-1);if(!r)return overview();
+const retries=r.retries?'<p>Im zweiten Versuch hast du '+r.retryScore+' von '+r.retries+' Aufgaben richtig gelöst.</p>':'';
+const cleared=r.cleared?'<aside class="milestone"><span>'+ic('sun')+' <strong>Alles aufgefrischt!'+(r.clearCoins?' +'+count(r.clearCoins,'Münze','Münzen')+' fürs Wagenrennen':'')+'</strong></span></aside>':'';
+const more=studyPool().some(c=>isDue(c)||!cardOf(c));
+return '<div class="question-box"><section class="sheet"><div class="eyebrow">'+ic('check')+' Runde abgeschlossen</div><h1 class="result-title">Bene factum! Gut gemacht.</h1><div class="result-score">'+r.score+' / '+r.n+'</div><p>Aufgaben beim ersten Versuch richtig gelöst. '+(r.score<r.n?'Schwierige Aufgaben kommen schon morgen wieder.':'Diese Aufgaben kommen mit etwas Abstand zur Wiederholung zurück.')+'</p>'+retries+checkResult(r)+cleared+rewardMilestone()+'<div class="actions spaced">'+cta('Zur Übersicht','home','grid')+(more&&!r.checkLesson?soft('Extrarunde','daily','plus'):'')+(due().length?soft('Wiederholen','review'):'')+'</div></section></div>'}
+function render(reset=true){let r=getRoute();document.querySelector('#nav').innerHTML=pages.map(([url,t,icon])=>'<a href="#'+url+'" '+(url===r?'class="active" aria-current="page"':'')+'>'+ic(icon)+t+'</a>').join('');main.innerHTML=({uebersicht:overview,vokabeln:vocab,grammatik:gram,fortschritt:progress,schatzkammer:collection,lernweg:passport,wiederholen:review,training,ergebnis:result}[r]||overview)();if(reset){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});if(r==='training')revealTrainingAction(main.querySelector('[data-act="next"]'));main.querySelector('#reply:enabled')?.focus({preventScroll:true})}}
 document.querySelector('#settings').innerHTML=ic('gear');document.querySelector('#settings').onclick=settings;
 document.querySelector('.header-help').onclick=()=>showHelp();
 document.addEventListener('click',event=>{
@@ -267,9 +249,9 @@ document.addEventListener('click',event=>{
   const chartButton=event.target.closest('[data-chart-shift], [data-chart-day]');
   if(chartButton)changeChart(chartButton);
 });
-document.addEventListener('click',e=>{let reward=e.target.closest('[data-prize]')?.dataset.prize;if(reward){handleReward(reward);return}let a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;if(a==='close')modal.close();else if(a==='settings')settings();else if(a==='add')addWord();else if(a==='resume'){if(modal.open)modal.close();go('training')}else if(a==='pause'||a==='home')go('uebersicht');else if(a==='next')next();else if(a.startsWith('answer-'))answer(Number(a.slice(7)));else if(a.startsWith('replace-')){modal.close();launch(a.slice(8))}else begin(a)});
+document.addEventListener('click',e=>{let reward=e.target.closest('[data-prize]')?.dataset.prize;if(reward){handleReward(reward);return}let a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;if(a==='close')modal.close();else if(a==='settings')settings();else if(a==='add')addWord();else if(a==='resume'){if(modal.open)modal.close();go('training')}else if(a==='pause'||a==='home')go('uebersicht');else if(a==='next')next();else if(a==='giveup')answerTyped('');else if(a==='overrule')overruleAnswer();else if(a.startsWith('answer-'))answer(Number(a.slice(7)));else if(a.startsWith('replace-')){modal.close();launch(a.slice(8))}else begin(a)});
 document.addEventListener('input',e=>{if(e.target.id==='search'){const term=e.target.value.trim().toLocaleLowerCase('de');document.querySelector('#wordlist').innerHTML=wordList(studyPool().filter(w=>w.kind==='v'&&(w.latin+' '+w.de).toLocaleLowerCase('de').includes(term)))}});
-document.addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);if(e.target.id==='prefs'){const lesson=Number(f.get('lesson'));const scope=f.get('scope')==='current'?'current':'mix';if(lesson<1||lesson>lessonTitles.length)return;if(lesson!==state.lesson||scope!==state.scope)state.session=null;state.lesson=lesson;state.scope=scope}else if(e.target.id==='wordform'){const latin=f.get('latin').trim(),de=f.get('de').trim();if(!latin||!de){document.querySelector('#err').textContent='Bitte fülle beide Wörter aus.';return}if(bank().some(w=>w.latin?.toLowerCase()===latin.toLowerCase()&&w.de.toLowerCase()===de.toLowerCase())){document.querySelector('#err').textContent='Dieses Wortpaar ist schon vorhanden.';return}state.custom.push({id:'u'+crypto.randomUUID(),kind:'v',latin,de,lesson:Number(f.get('lesson'))})}else return;save();modal.close();render()});
+document.addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);if(e.target.id==='typed'){answerTyped(f.get('reply')||'');return}if(e.target.id==='prefs'){const lesson=Number(f.get('lesson'));const scope=f.get('scope')==='current'?'current':'mix';if(lesson<1||lesson>lessonTitles.length)return;if(lesson!==state.lesson||scope!==state.scope)state.session=null;state.lesson=lesson;state.scope=scope}else if(e.target.id==='wordform'){const latin=f.get('latin').trim(),de=f.get('de').trim();if(!latin||!de){document.querySelector('#err').textContent='Bitte fülle beide Wörter aus.';return}if(bank().some(w=>w.latin?.toLowerCase()===latin.toLowerCase()&&w.de.toLowerCase()===de.toLowerCase())){document.querySelector('#err').textContent='Dieses Wortpaar ist schon vorhanden.';return}state.custom.push({id:'u'+crypto.randomUUID(),kind:'v',latin,de,lesson:Number(f.get('lesson'))})}else return;save();modal.close();render()});
 modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}});
 upgradeMuseum();
 connectRaceControls();
