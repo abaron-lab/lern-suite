@@ -9,18 +9,25 @@ function inspectChapter(n){
   if(!Number.isInteger(n)||n<1||n>30)return;
   const passed=state.seals?.[n];
   showDialog(dialogTitle('L'+n+' · '+lessonTitles[n-1])+chapterNote(n)+
-    '<p>Beim Lektionscheck übst du vier Wörter und vier Grammatikaufgaben aus dieser Lektion. Ab sechs richtigen Antworten bekommst du dein Siegel.</p>'+
-    (passed?'<p class="seal-info">'+ic('check')+' Siegel erhalten am '+shortDay(passed)+'</p>':'')+
+    '<p>Beim Lektionscheck übst du vier Wörter und vier Aufgaben zu Grammatik und Formen aus dieser Lektion. Ab sechs richtigen Antworten bekommst du dein Siegel.</p>'+
+    (passed?'<p class="seal-info">'+ic('check')+' Siegel erhalten am '+shortDay(passed)+'</p>':'')+masterInfo(n)+
     '<div class="actions">'+rewardButton('Lektionscheck starten','check:'+n,'btn')+rewardButton('Als Unterrichtslektion wählen','select:'+n)+'</div>');
+}
+function masterInfo(n){
+  const m=lessonMastery(n);
+  if(!m.total)return '';
+  if(isMaster(n))return '<p class="seal-info master-info">'+ic('shield')+' Meistersiegel seit '+shortDay(state.masters[n])+' · '+m.sure+' von '+m.total+' Wörtern sitzen sicher</p>';
+  const need=Math.ceil(m.total*masterShare)-m.sure;
+  return '<p>'+m.sure+' von '+count(m.total,'Wort','Wörtern')+' sitzen sicher. '+(state.seals?.[n]?'Noch '+count(Math.max(need,0),'sicheres Wort','sichere Wörter')+' bis zum Meistersiegel.':'Mit dem Siegel und 80 % sicheren Wörtern bekommst du das Meistersiegel.')+'</p>';
 }
 function passport(){
   const band=passBand??(state.lesson>15?2:1),start=(band-1)*15;
   const cards=lessonTitles.slice(start,start+15).map((title,i)=>{
     const n=start+i+1,passed=state.seals?.[n];
-    return '<button class="entry course-entry" data-prize="chapter:'+n+'"><span class="chapter-seal '+(passed?'earned':'')+'">'+(passed?ic('check'):n)+'</span><span><small>Lektion '+n+(n===state.lesson?' · Im Unterricht':'')+'</small><strong>'+esc(title)+'</strong><small>'+esc(lessons[n-1])+'</small></span></button>';
+    return '<button class="entry course-entry" data-prize="chapter:'+n+'"><span class="chapter-seal '+(passed?'earned':'')+(isMaster(n)?' master':'')+'" '+(isMaster(n)?'title="Meistersiegel"':'')+'>'+(passed?ic('check'):n)+'</span><span><small>Lektion '+n+(n===state.lesson?' · Im Unterricht':'')+'</small><strong>'+esc(title)+'</strong><small>'+esc(lessons[n-1])+'</small></span></button>';
   }).join('');
   return intro('Dein Lektionspass','Wähle eine Geschichte, lies die Merkkarte und sammle dein Lektionssiegel.')+
-    '<section class="sheet course-status"><div><div class="eyebrow">Dein Kursstand</div><div class="help-label"><h2>'+sealCount()+' von 30 Siegeln</h2>'+helpLink('siegel')+'</div><p>Sechs richtige Antworten in einem Lektionscheck bringen dir ein Siegel. Du kannst überall einsteigen.</p></div>'+rewardButton('Zu L'+state.lesson+' · '+lessonTitles[state.lesson-1],'chapter:'+state.lesson,'btn')+'</section>'+
+    '<section class="sheet course-status"><div><div class="eyebrow">Dein Kursstand</div><div class="help-label"><h2>'+sealCount()+' von 30 Siegeln</h2>'+helpLink('siegel')+'</div><p>Sechs richtige Antworten in einem Lektionscheck bringen dir ein Siegel. Sitzen danach 80 % der Wörter einer Lektion sicher, wird es zum Meistersiegel'+(masterCount()?' (bisher '+masterCount()+')':'')+'. Du kannst überall einsteigen.</p></div>'+rewardButton('Zu L'+state.lesson+' · '+lessonTitles[state.lesson-1],'chapter:'+state.lesson,'btn')+'</section>'+
     '<div class="section-heading"><h2>Die Lektionen</h2></div><div class="actions pass-tabs">'+[1,2].map(b=>'<button class="soft" aria-pressed="'+(b===band)+'" data-prize="band:'+b+'">'+(b===1?'Lektionen 1–15':'Lektionen 16–30')+'</button>').join('')+'</div><div class="library">'+cards+'</div>';
 }
 function recordRound(s){
@@ -45,6 +52,9 @@ function recordRound(s){
       }
     }
   }
+  round.newMasters=awardMasters();
+  if(!round.newMasters.length)delete round.newMasters;
+  if(!s.checkLesson){const coins=fortune(round);if(coins)round.fortune=coins}
   state.rounds.push(round);
 }
 function checkResult(r){

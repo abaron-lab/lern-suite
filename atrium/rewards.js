@@ -85,15 +85,26 @@ function reveal(day){
   const [latin,title,fact]=treasures[index];
   const fresh=!state.openedFinds?.[day];
   const completesCabinet=fresh && cabinetFindCount(earnedDays(4),cabinetView)===8 && raceUnlockProgress()<9;
-  state.openedFinds??={};state.openedFinds[day]=true;save();
+  state.openedFinds??={};state.openedFinds[day]=true;
+  const word=fresh?addMuseumWord(latin,title):null;
+  save();
   if(getRoute()==='schatzkammer')render(false);
   showDialog(dialogTitle(fresh?'Fund aufgedeckt!':'Dein Fundstück')+
     '<div class="artifact-reveal '+(fresh?'sparkle':'')+'">'+treasureArt(index)+'</div>'+
     '<div class="eyebrow">Ausgrabung vom '+shortDay(day)+'</div><h3 class="artifact-title">'+title+'</h3><i lang="la">'+latin+'</i><p>'+fact+'</p>'+
+    (word?'<p class="museum-word">Neues Wort für dein Lernset: <strong lang="la">'+esc(word.latin)+'</strong> · '+esc(word.de)+'</p>':'')+
     (completesCabinet?'<p><strong>Vitrine komplett! Dein erstes Wagenrennen ist gratis.</strong></p>':'')+
     '<div class="actions">'+rewardButton(getRoute()==='training'?'Weiterlernen':'Schließen','dismiss','btn')+
     (getRoute()==='schatzkammer'?'':rewardButton('Zur Sammlung','collection'))+'</div>'+soundControl());
   if(fresh)playNotes([392,494,587,784]);
+}
+// Der lateinische Name eines Fundstücks kommt als Bonusvokabel ins Lernset.
+function addMuseumWord(latin,title){
+  state.museumWords??=[];
+  if(state.museumWords.some(w=>w.latin===latin))return null;
+  const word={id:'fund-'+latin.replace(/\s+/g,'-'),kind:'v',lesson:state.lesson,latin,de:title.charAt(0).toLowerCase()+title.slice(1)};
+  state.museumWords.push(word);
+  return word;
 }
 function handleReward(action){
   const [key,arg,detail]=action.split(':');

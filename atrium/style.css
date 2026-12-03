@@ -112,3 +112,15 @@ main{padding-bottom:calc(42px + env(safe-area-inset-bottom, 0px))}
 .question-box .milestone{margin-top:14px}
 .lernform{display:block;color:var(--mute);font-size:.82rem;margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chapter-seal.master{background:var(--gold);color:#251b12;border-color:var(--gold);box-shadow:0 0 0 3px #4a3a26}
+.master-info{color:var(--gold)}
+.mastery-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mastery-row,.mastery-forms{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:end;text-align:left;background:#202322;border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+.mastery-forms{margin-top:14px}
+.mastery-row small{display:block;color:var(--mute);font-size:.78rem}
+.mastery-row strong{font-size:.95rem;font-weight:600}
+.mastery-count{color:var(--gold);font-size:.9rem;white-space:nowrap}
+.mastery-track{grid-column:1/-1;margin:4px 0 0}
+.museum-word strong{color:var(--gold)}
+@media(max-width:560px){.mastery-list{grid-template-columns:1fr}}
+.dialog-body .race-task{margin:4px 0 8px;padding:8px 12px;border-radius:8px;background:#302a22;color:#f7d8aa;font-weight:600;text-align:center;min-height:2.6em}

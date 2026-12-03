@@ -30,7 +30,7 @@ function raceOffer(){
 function raceCard(days){
   const found=raceUnlockProgress(days);
   return '<section class="sheet arena-card"><div class="eyebrow">'+ic('flame')+' Circus Maximus</div>'+
-    '<div class="help-label"><h2>Wagenrennen</h2>'+helpLink('spiele')+'</div><p>Weiche auf drei Spuren den Hindernissen aus und fahr 60 Sekunden gegen zwei Gespanne.</p>'+
+    '<div class="help-label"><h2>Wagenrennen</h2>'+helpLink('spiele')+'</div><p>Weiche auf drei Spuren den Hindernissen aus und fahr 60 Sekunden gegen zwei Gespanne. Fährst du durch das Tor mit der richtigen lateinischen Antwort, bekommst du Rückenwind.</p>'+
     (found<9
       ? '<p>Decke alle neun Fundstücke einer Themenvitrine auf.</p><span class="smalltag">'+found+' / 9 Fundstücke in deiner vollsten Vitrine</span>'
       : '<p><strong>'+count(raceCoins(),'Münze','Münzen')+'</strong> · Richtige Antworten bringen Münzen: angekreuzt eine, eingetippt zwei.</p>'+
@@ -49,6 +49,7 @@ function startRace(){
   render(false);
   showDialog(dialogTitle('Wagenrennen')+
     '<div class="race-hud"><strong data-race-time>1:00</strong><span data-race-place>Platz 1 / 3</span><span data-race-distance>0 m</span></div>'+
+    '<p class="race-task" data-race-task aria-live="polite">Gleich kommt das erste Tor.</p>'+
     '<canvas class="race-track" width="420" height="400" aria-label="Wagenrennen in Folgeansicht. Mit Links und Rechts die Spur wechseln."></canvas>'+
     '<div class="race-controls">'+rewardButton('← Links','race-left')+rewardButton('Rechts →','race-right')+'</div>'+
     '<p class="race-hint">Pfeiltasten oder Tasten unter der Strecke</p>');
@@ -56,6 +57,7 @@ function startRace(){
   activeRace={
     owner:state, canvas, ctx:canvas.getContext('2d'), elapsed:0, distance:0,
     lane:0, position:0, nextObstacle:36, slow:0, hits:0, obstacles:[],
+    gates:[], nextGate:70, boost:0, gatesRight:0, gatesTotal:0, taskLabel:dlg.querySelector('[data-race-task]'), shownGate:null,
     rivals:[{speed:19.65,lane:-1,color:'#6299bb'},{speed:19.15,lane:1,color:'#73a878'}],
     timeLabel:dlg.querySelector('[data-race-time]'), placeLabel:dlg.querySelector('[data-race-place]'),
     distanceLabel:dlg.querySelector('[data-race-distance]')
@@ -65,6 +67,30 @@ function startRace(){
   activeRace.frame=requestAnimationFrame(raceTick);
 }
 
+// Lateintore: Aufgaben aus dem eigenen Lernstoff, mit Wörtern und Formen, die das Kind schon kennt.
+function raceGate(distance){
+  const plain=c=>c.kind==='v'&&!c.latin.replace(/\s*\(.*?\)/g,'').includes(' ')&&c.latin.length<=16;
+  const known=studyPool().filter(c=>plain(c)&&state.cards[c.id]);
+  const words=known.length>=6?known:studyPool().filter(plain);
+  let task,answer,wrong=[];
+  const nouns=nounWords();
+  if(nouns.length&&Math.random()<.5){
+    const {info}=pick(nouns), table=nounParadigm(info);
+    const taught=caseKeys.filter(c=>caseLesson[c]<=state.lesson);
+    const ci=caseKeys.indexOf(pick(taught)), number=ci===0||Math.random()<.5?'pl':'sg';
+    answer=table[number][ci];
+    wrong=mixed([...new Set([...table.sg,...table.pl])].filter(f=>f!==answer)).slice(0,2);
+    task=caseNames[ci]+' '+(number==='sg'?'Singular':'Plural')+' von '+info.lemma;
+  }else if(words.length>=3){
+    const word=pick(words);
+    answer=word.latin.replace(/\s*\(.*?\)/g,'');
+    wrong=distractorsFor(word,words,'latin',2).map(l=>l.replace(/\s*\(.*?\)/g,''));
+    task='„'+word.de.split(',')[0].replace(/\s*\(.*?\)/g,'')+'“ auf Latein';
+  }
+  if(!task||wrong.length<2)return null;
+  const options=mixed([answer,...wrong]);
+  return {distance,task,options,correct:options.indexOf(answer)-1,passed:false};
+}
 function steerRace(direction){
   if(activeRace && modal.open)activeRace.lane=Math.max(-1,Math.min(1,activeRace.lane+direction));
 }
@@ -88,6 +114,7 @@ function finishRace(race){
   playNotes([392,494,587,784]);
   showDialog(dialogTitle('Ziel erreicht!')+
     '<p><strong>Platz '+racePlace(race)+' von 3</strong> · '+distance+' m · '+count(race.hits,'Zusammenstoß','Zusammenstöße')+'</p>'+
+    (race.gatesTotal?'<p>Lateintore: '+race.gatesRight+' von '+race.gatesTotal+' richtig</p>':'')+
     '<p>Streckenrekord: '+state.raceRecord+' m · Guthaben: '+count(raceCoins(),'Münze','Münzen')+'</p>'+
     '<div class="actions">'+rewardButton('Rennen beenden','dismiss')+raceOffer()+'</div>');
   dlg.querySelector('[data-prize="dismiss"]').focus({preventScroll:true});
@@ -110,6 +137,8 @@ function raceTick(now){
   race.timeLabel.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
   race.placeLabel.textContent='Platz '+racePlace(race)+' / 3';
   race.distanceLabel.textContent=Math.floor(race.distance)+' m';
+  const upcoming=race.gates.find(gate=>!gate.passed);
+  if(upcoming!==race.shownGate){race.shownGate=upcoming;race.taskLabel.textContent=upcoming?'Tor: '+upcoming.task:race.gatesTotal?'Gut gefahren! Das nächste Tor kommt gleich.':'Gleich kommt das erste Tor.'}
   drawRaceTrack(race);
   race.frame=requestAnimationFrame(raceTick);
 }
@@ -118,14 +147,32 @@ function advanceRace(race,step){
   const previous=race.distance;
   race.elapsed+=step;
   race.position+=(race.lane-race.position)*Math.min(1,step*13);
-  race.distance+=step*raceSpeed*(race.slow>0 ? .52 : 1);
+  race.distance+=step*raceSpeed*(race.slow>0 ? .52 : race.boost>0 ? 1.3 : 1);
   race.slow=Math.max(0,race.slow-step);
+  race.boost=Math.max(0,race.boost-step);
+  while(race.nextGate<race.distance+100){
+    const gate=raceGate(race.nextGate);
+    if(gate)race.gates.push(gate);
+    race.nextGate+=120+Math.random()*30;
+  }
+  for(const gate of race.gates){
+    if(!gate.passed&&gate.distance>previous&&gate.distance<=race.distance){
+      gate.passed=true;race.gatesTotal++;
+      const lane=Math.round(race.position);
+      gate.result=lane===gate.correct;
+      if(gate.result){race.gatesRight++;race.boost=2.4;playNotes([523,659])}
+      else race.slow=Math.max(race.slow,.9);
+    }
+  }
+  race.gates=race.gates.filter(gate=>gate.distance>race.distance-8);
   while(race.nextObstacle<race.distance+100){
     const clearLane=Math.floor(Math.random()*3)-1;
     const lanes=[-1,0,1].filter(lane=>lane!==clearLane);
     if(race.elapsed<25)lanes.splice(Math.floor(Math.random()*2),1);
     for(const lane of lanes)race.obstacles.push({lane,distance:race.nextObstacle});
     race.nextObstacle+=28+Math.random()*13;
+    // Vor und hinter einem Tor bleibt die Bahn frei.
+    if(race.gates.some(gate=>Math.abs(gate.distance-race.nextObstacle)<16)||Math.abs(race.nextGate-race.nextObstacle)<16)race.nextObstacle+=32;
   }
   for(const obstacle of race.obstacles){
     if(obstacle.distance>previous && obstacle.distance<=race.distance && Math.abs(obstacle.lane-race.position)<.53){
@@ -185,6 +232,23 @@ function drawRaceTrack(race){
     }
   }
 
+  const drawGate=(gate,depth)=>{
+    const left=project(-1.55,depth), right=project(1.55,depth);
+    const top=left.y-70*left.scale;
+    ctx.fillStyle='#e6d3b0';
+    ctx.fillRect(left.x-5*left.scale,top,10*left.scale,left.y-top);
+    ctx.fillRect(right.x-5*right.scale,top,10*right.scale,right.y-top);
+    ctx.fillStyle=gate.passed?(gate.result?'#4f7a57':'#8a4b42'):'#5a3a2b';
+    ctx.fillRect(left.x,top,right.x-left.x,24*left.scale);
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    gate.options.forEach((label,i)=>{
+      const lane=project(i-1,depth);
+      const size=Math.max(7,17*lane.scale);
+      ctx.font='600 '+size+'px "DM Sans", Arial, sans-serif';
+      ctx.fillStyle='#fbe6c2';
+      ctx.fillText(label,lane.x,top+12*left.scale,(right.x-left.x)/3.2);
+    });
+  };
   const drawWagon=(x,y,scale,color)=>{
     ctx.save();
     ctx.translate(x,y);
@@ -217,11 +281,13 @@ function drawRaceTrack(race){
     ctx.restore();
   };
   const objects=race.obstacles.map(obstacle=>({...obstacle,depth:obstacle.distance-race.distance}));
+  for(const gate of race.gates)objects.push({gate,depth:gate.distance-race.distance});
   for(const rival of race.rivals)objects.push({...rival,depth:rival.speed*race.elapsed-race.distance});
   objects.push({lane:race.position,depth:0,color:race.slow>0?'#e8946f':'#ffcd79'});
   for(const object of objects.sort((a,b)=>b.depth-a.depth)){
     if(object.depth>100 || object.depth< -8)continue;
     const {x,y,scale}=project(object.lane,object.depth);
+    if(object.gate){drawGate(object.gate,object.depth);continue}
     if(object.color){drawWagon(x,y,scale,object.color);continue}
     ctx.fillStyle='#58392a';
     ctx.fillRect(x-21*scale,y-24*scale,42*scale,24*scale);

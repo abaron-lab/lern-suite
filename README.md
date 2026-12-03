@@ -9,7 +9,8 @@ Atrium begleitet beide Bände von **ROMA A** (Lektionen 1–30) mit selbst erste
 - Lernformen im Wortschatz (Genitiv und Genus, Stammformen, Adjektivendungen). Bekannte Wörter fragen manchmal nach Genitiv, Genus oder Perfekt.
 - Ein Formen-Trainer erzeugt Aufgaben zu Deklination, Konjugation und KNG aus dem Wortschatz bis zur Unterrichtslektion. Zwei Formen-Aufgaben sind in jeder Tagesrunde.
 - Ein Lernweg mit einem Siegel pro Lektion (der Lektionscheck prüft Wörter, Grammatik und Formen) und einer Urkunde zum Abschluss.
-- Wagenrennen, fünf weitere Minispiele, 45 römische Fundstücke und eine Galerie für eigene Bodenmosaike.
+- Der Fortschritt zeigt, wie viele Wörter pro Lektion sicher sitzen, und listet wackelige Aufgaben zum gezielten Üben. Mit Siegel und 80 % sicheren Wörtern wird ein Lektionssiegel zum Meistersiegel.
+- Wagenrennen mit Lateintoren, fünf weitere Minispiele, 45 römische Fundstücke (ihr lateinischer Name kommt als Bonusvokabel ins Lernset) und eine Galerie für eigene Bodenmosaike.
 
 ### Starten
 
