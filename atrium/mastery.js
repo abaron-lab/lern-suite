@@ -67,7 +67,7 @@ function masterySection(){
     const m=lessonMastery(n);
     if(!m.total)continue;
     if(n!==state.lesson&&!lessonWords(n).some(w=>state.cards[w.id])){untouched.push(n);continue}
-    rows.push('<button class="mastery-row" data-prize="chapter:'+n+'"><span><small>L'+n+(isMaster(n)?' · Meistersiegel':state.seals?.[n]?' · Siegel':'')+'</small><strong>'+esc(lessonTitles[n-1])+'</strong></span>'+
+    rows.push('<button class="mastery-row" data-prize="chapter:'+n+'">'+emblem(n,'tiny')+'<span><small>L'+n+(isMaster(n)?' · Meistersiegel':state.seals?.[n]?' · Siegel':'')+'</small><strong>'+esc(lessonTitles[n-1])+'</strong></span>'+
       '<span class="mastery-count">'+m.sure+' / '+m.total+'</span>'+masteryBar(m.share)+'</button>');
   }
   const f=formMastery();

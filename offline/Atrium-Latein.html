@@ -140,6 +140,25 @@ main{padding-bottom:calc(42px + env(safe-area-inset-bottom, 0px))}
 .duel-score{display:grid;gap:4px;margin:16px 0;padding:16px 18px;border:1px solid #5b4c34;border-radius:10px;background:#332c20}.duel-score strong{font:1.7rem var(--serif);color:var(--gold)}.duel-score span{font-size:1.05rem;color:#efc487}
 .week-report{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 10px}.week-report div{border:1px solid var(--line);border-radius:9px;background:#202322;padding:12px 14px}.week-report strong{display:block;font:1.8rem var(--serif);color:var(--gold)}.week-report small{color:var(--mute)}
 @media(max-width:560px){.week-report{grid-template-columns:1fr 1fr}}
+span.emblem{--ring:#4a4c48;flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;border:1px solid var(--ring);background:radial-gradient(circle at 50% 40%,#262928,#1b1d1d);color:#6f736e;position:relative}
+.emblem .emblem-art{width:82%;height:82%}span.emblem.tiny .emblem-art{stroke-width:2.8}
+span.emblem.earned{--ring:#8a6a4b;color:var(--gold);background:radial-gradient(circle at 50% 40%,#3a2e24,#221d19)}
+span.emblem.master{--ring:var(--gold);color:#ffd3a8;background:radial-gradient(circle at 50% 40%,#4a3826,#2a211a);box-shadow:0 0 0 3px #4a3a26,0 0 16px #f3ad7733}
+span.emblem.master:after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px dotted #f3ad77aa}
+span.emblem.large{width:108px;height:108px}span.emblem.large.master:after{inset:-9px;border-width:3px}
+span.emblem.tiny{width:30px;height:30px}span.emblem.tiny.master:after{inset:-4px;border-width:1.5px}
+.emblem-wrap{position:relative;flex:none;display:grid}span.emblem-badge{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#251b12;border:2px solid var(--panel)}.emblem-badge svg.ico{width:12px;height:12px;stroke-width:2.6}
+.course-entry{gap:14px}
+.chapter-emblem,.check-emblem{display:flex;align-items:center;gap:18px;margin:14px 0 6px}.chapter-emblem p{margin:0}.check-emblem{margin:18px 0 8px}.check-emblem span{color:#efc487;font-family:var(--serif);font-size:1.25rem;line-height:1.3}
+.mastery-row{grid-template-columns:auto 1fr auto}.mastery-row span.emblem{grid-row:span 2;align-self:center}.mastery-row .mastery-track{grid-column:2/-1}
+.milestone span.emblem.tiny{width:26px;height:26px}
+.city{margin-top:20px}.city-art{display:block;width:100%;height:auto;margin:14px 0 8px}.city-art .ground{stroke:#4a4c48;stroke-width:1.5}
+.city-art .plan{stroke:#3f423f;stroke-width:1.4;stroke-dasharray:3 4}
+.city-art .built{stroke:var(--gold);stroke-width:2}
+.city-art .star{fill:#ffd3a8}
+@media(prefers-reduced-motion:no-preference){.check-emblem span.emblem{animation:unearth .9s cubic-bezier(.16,1,.3,1) both}}
+.course-entry{flex-wrap:nowrap}
+.chapter-emblem{margin-bottom:18px}
 </style></head>
 <body><a class="skip" href="#main">Zum Inhalt</a><header><div class="bar"><a class="brand" href="#uebersicht"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWZhZDc3IiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyAxMyAxOCA1bDE1IDhIM1ptMiAzaDI2TTYgMjloMjRNMyAzMmgzME04IDE4djhtNC04djhtNC04djhtNC04djhtNC04djhtNC04djgiLz48L3N2Zz4K" width="33" height="34" alt="">Atrium</a><nav aria-label="Hauptnavigation" id="nav"></nav><button id="settings" aria-label="Lerneinstellungen" title="Lerneinstellungen" class="gear"></button><button type="button" class="help-icon header-help" aria-label="Hilfe" title="Hilfe">?</button></div></header><main id="main" tabindex="-1"></main><dialog id="modal"><div id="dialogcontent"></div></dialog><div id="notice" role="status"></div><script>'use strict';
 const lessons = [
@@ -1093,7 +1112,7 @@ function chapterNote(n){
 function inspectChapter(n){
   if(!Number.isInteger(n)||n<1||n>30)return;
   const passed=state.seals?.[n];
-  showDialog(dialogTitle('L'+n+' · '+lessonTitles[n-1])+chapterNote(n)+
+  showDialog(dialogTitle('L'+n+' · '+lessonTitles[n-1])+'<div class="chapter-emblem">'+emblem(n,'large')+'<p>'+(isMaster(n)?'Dein Wappen trägt den Lorbeer des Meistersiegels.':passed?'Dein Wappen für diese Lektion leuchtet. Mit 80 % sicheren Wörtern bekommt es den Lorbeerkranz.':'Mit dem Siegel leuchtet dieses Wappen in Gold.')+'</p></div>'+chapterNote(n)+
     '<p>Beim Lektionscheck übst du vier Wörter und vier Aufgaben zu Grammatik und Formen aus dieser Lektion. Ab sechs richtigen Antworten bekommst du dein Siegel.</p>'+
     (passed?'<p class="seal-info">'+ic('check')+' Siegel erhalten am '+shortDay(passed)+'</p>':'')+masterInfo(n)+
     '<div class="actions">'+rewardButton('Lektionscheck starten','check:'+n,'btn')+rewardButton('Als Unterrichtslektion wählen','select:'+n)+'</div>');
@@ -1109,10 +1128,10 @@ function passport(){
   const band=passBand??(state.lesson>15?2:1),start=(band-1)*15;
   const cards=lessonTitles.slice(start,start+15).map((title,i)=>{
     const n=start+i+1,passed=state.seals?.[n];
-    return '<button class="entry course-entry" data-prize="chapter:'+n+'"><span class="chapter-seal '+(passed?'earned':'')+(isMaster(n)?' master':'')+'" '+(isMaster(n)?'title="Meistersiegel"':'')+'>'+(passed?ic('check'):n)+'</span><span><small>Lektion '+n+(n===state.lesson?' · Im Unterricht':'')+'</small><strong>'+esc(title)+'</strong><small>'+esc(lessons[n-1])+'</small></span></button>';
+    return '<button class="entry course-entry" data-prize="chapter:'+n+'"><span class="emblem-wrap" '+(isMaster(n)?'title="Meistersiegel"':passed?'title="Siegel"':'')+'>'+emblem(n)+(passed?'<span class="emblem-badge">'+ic(isMaster(n)?'shield':'check')+'</span>':'')+'</span><span><small>Lektion '+n+(n===state.lesson?' · Im Unterricht':'')+'</small><strong>'+esc(title)+'</strong><small>'+esc(lessons[n-1])+'</small></span></button>';
   }).join('');
   return intro('Dein Lektionspass','Wähle eine Geschichte, lies die Merkkarte und sammle dein Lektionssiegel.')+
-    '<section class="sheet course-status"><div><div class="eyebrow">Dein Kursstand</div><div class="help-label"><h2>'+sealCount()+' von 30 Siegeln</h2>'+helpLink('siegel')+'</div><p>Sechs richtige Antworten in einem Lektionscheck bringen dir ein Siegel. Sitzen danach 80 % der Wörter einer Lektion sicher, wird es zum Meistersiegel'+(masterCount()?' (bisher '+masterCount()+')':'')+'. Du kannst überall einsteigen.</p></div>'+rewardButton('Zu L'+state.lesson+' · '+lessonTitles[state.lesson-1],'chapter:'+state.lesson,'btn')+'</section>'+
+    '<section class="sheet course-status"><div><div class="eyebrow">Dein Kursstand</div><div class="help-label"><h2>'+sealCount()+' von 30 Siegeln</h2>'+helpLink('siegel')+'</div><p>Sechs richtige Antworten in einem Lektionscheck bringen dir ein Siegel. Sitzen danach 80 % der Wörter einer Lektion sicher, wird es zum Meistersiegel'+(masterCount()?' (bisher '+masterCount()+')':'')+'. Du kannst überall einsteigen.</p></div>'+rewardButton('Zu L'+state.lesson+' · '+lessonTitles[state.lesson-1],'chapter:'+state.lesson,'btn')+'</section>'+cityScene()+
     '<div class="section-heading"><h2>Die Lektionen</h2></div><div class="actions pass-tabs">'+[1,2].map(b=>'<button class="soft" aria-pressed="'+(b===band)+'" data-prize="band:'+b+'">'+(b===1?'Lektionen 1–15':'Lektionen 16–30')+'</button>').join('')+'</div><div class="library">'+cards+'</div>';
 }
 function recordRound(s){
@@ -1132,9 +1151,10 @@ function recordRound(s){
     if(round.passed){
       state.seals??={};
       if(!state.seals[s.checkLesson]){
-        const before=openAdventures();
+        const before=openAdventures(), sealsBefore=sealCount();
         state.seals[s.checkLesson]=today();round.newSeal=true;
         round.unlocked=openAdventures().filter(id=>!before.includes(id));
+        const building=newBuilding(sealsBefore);if(building)round.building=building.name;
         if(sealCount()===30)state.courseFinished=today();
       }
     }
@@ -1149,7 +1169,10 @@ function checkResult(r){
   if(!r.checkLesson)return '';
   const n=r.checkLesson;
   const games=(r.unlocked||[]).map(id=>{const a=adventures.find(g=>g.id===id);return rewardButton('Neu · '+a.name,'game:'+id,'btn')}).join('');
-  return '<div class="check-result"><strong>'+(r.passed?(r.newSeal?'Neues Siegel für Lektion '+n+'!':'Lektionscheck erneut bestanden.'):'Für dein Siegel brauchst du sechs richtige Antworten.')+'</strong><div class="actions">'+games+rewardButton(r.passed?'Zum Lektionspass':'Merkkarte ansehen',r.passed?'passport':'chapter:'+n)+'</div></div>';
+  const built=r.building?cityBuildings.find(b=>b.name===r.building):null;
+  const art=r.newSeal?'<div class="check-emblem">'+emblem(n,'large')+'<span>Dein Wappen für „'+esc(lessonTitles[n-1])+'“ leuchtet jetzt.</span></div>':'';
+  const city=built?'<aside class="milestone"><span>'+ic('temple')+' <strong>Neues Bauwerk in deinem Rom: '+esc(built.name)+'</strong></span>'+rewardButton('Ansehen','passport','textbtn')+'</aside>':'';
+  return art+city+'<div class="check-result"><strong>'+(r.passed?(r.newSeal?'Neues Siegel für Lektion '+n+'!':'Lektionscheck erneut bestanden.'):'Für dein Siegel brauchst du sechs richtige Antworten.')+'</strong><div class="actions">'+games+rewardButton(r.passed?'Zum Lektionspass':'Merkkarte ansehen',r.passed?'passport':'chapter:'+n)+'</div></div>';
 }
 
 'use strict';
@@ -2549,7 +2572,7 @@ function masterySection(){
     const m=lessonMastery(n);
     if(!m.total)continue;
     if(n!==state.lesson&&!lessonWords(n).some(w=>state.cards[w.id])){untouched.push(n);continue}
-    rows.push('<button class="mastery-row" data-prize="chapter:'+n+'"><span><small>L'+n+(isMaster(n)?' · Meistersiegel':state.seals?.[n]?' · Siegel':'')+'</small><strong>'+esc(lessonTitles[n-1])+'</strong></span>'+
+    rows.push('<button class="mastery-row" data-prize="chapter:'+n+'">'+emblem(n,'tiny')+'<span><small>L'+n+(isMaster(n)?' · Meistersiegel':state.seals?.[n]?' · Siegel':'')+'</small><strong>'+esc(lessonTitles[n-1])+'</strong></span>'+
       '<span class="mastery-count">'+m.sure+' / '+m.total+'</span>'+masteryBar(m.share)+'</button>');
   }
   const f=formMastery();
@@ -2572,6 +2595,85 @@ function weakRound(type){
 function masteryLine(){
   const m=lessonMastery(state.lesson);
   return m.total?'L'+state.lesson+': '+m.sure+' von '+count(m.total,'Wort','Wörtern')+' sicher':'';
+}
+
+'use strict';
+
+// Ein Wappenbild pro Lektion. Die Bilder sind Strichzeichnungen im Stil der App-Symbole.
+const emblemArt={
+ 1:"<path d=\"M20 56 C16 40 18 24 28 14 L30 6 L34 13 C42 16 48 24 52 34 C54 40 48 42 44 40 C38 38 36 44 42 56\"/><path d=\"M26 17 C21 25 21 35 24 43\"/><circle cx=\"37\" cy=\"22\" r=\"1.6\" class=\"dot\"/><circle cx=\"49\" cy=\"36\" r=\"1\" class=\"dot\"/><path d=\"M24 50 L40 50\"/>",
+ 2:"<path d=\"M24 26 C12 34 12 54 32 54 C52 54 52 34 40 26 Z\"/><path d=\"M26 26 L21 16 L43 16 L38 26\"/><path d=\"M24 26 L40 26\"/><circle cx=\"32\" cy=\"41\" r=\"7\"/><circle cx=\"32\" cy=\"41\" r=\"2.5\"/>",
+ 3:"<ellipse cx=\"17\" cy=\"45\" rx=\"11\" ry=\"6\" transform=\"rotate(-45 17 45)\"/><ellipse cx=\"47\" cy=\"19\" rx=\"11\" ry=\"6\" transform=\"rotate(-45 47 19)\"/><path d=\"M24 34 C26 30 30 28 31 30 M40 30 C38 34 34 36 33 34\"/><path d=\"M28 22 L25 18 M33 20 L33 15 M44 36 L48 39 M38 41 L39 46\"/>",
+ 4:"<path d=\"M18 8 C2 22 2 42 18 56\"/><path d=\"M18 8 L18 56\"/><path d=\"M8 32 L54 32 M48 27 L54 32 L48 37 M10 28 L14 32 L10 36\"/><path d=\"M50 6 A10 10 0 1 0 60 20 A8 8 0 1 1 50 6 Z\"/>",
+ 5:"<path d=\"M27 30 L37 30 L34 58 L30 58 Z\"/><path d=\"M23 24 L41 24 L37 30 L27 30 Z\"/><path d=\"M32 21 C22 16 25 8 29 3 C29 9 35 10 34 3 C42 9 42 17 32 21 Z\"/>",
+ 6:"<path d=\"M32 10 L32 58\"/><circle cx=\"32\" cy=\"7\" r=\"3\"/><path d=\"M30 14 C24 8 16 10 8 7 C12 14 20 16 30 17 M34 14 C40 8 48 10 56 7 C52 14 44 16 34 17\"/><path d=\"M32 20 C22 24 22 30 32 34 C42 38 42 44 32 48 C26 51 28 55 32 55\"/><path d=\"M32 20 C42 24 42 30 32 34 C22 38 22 44 32 48 C38 51 36 55 32 55\"/>",
+ 7:"<path d=\"M10 36 C16 28 26 24 36 26 L46 20 L56 22 L48 26 C46 34 40 42 30 44 L20 48 L13 56 L16 46 Z\"/><circle cx=\"47\" cy=\"22.5\" r=\"1.1\" class=\"dot\"/><path d=\"M22 34 C30 32 36 34 40 38\"/><path d=\"M29 44 L27 54 M34 43 L34 54\"/><path d=\"M8 6 H24 Q27 6 27 9 V15 Q27 18 24 18 H14 L10 22 V18 H8 Q5 18 5 15 V9 Q5 6 8 6 Z\"/>",
+ 8:"<path d=\"M16 40 C16 22 24 12 32 12 C40 12 48 22 48 40 L52 44 V48 H12 V44 Z\"/><path d=\"M24 12 C26 3 38 3 40 12\"/><rect x=\"24\" y=\"25\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M28 25 V40 M32 25 V40 M36 25 V40 M24 32.5 H40\"/><path d=\"M14 48 L18 56 H46 L50 48\"/>",
+ 9:"<path d=\"M4 56 L24 24 L30 26 L34 24 L40 24 L60 56 Z\"/><path d=\"M27 18 C22 12 28 5 34 9 C38 3 48 7 45 14 C50 18 42 23 37 19\"/><path d=\"M30 26 L28 36 M36 25 L38 34\"/>",
+ 10:"<path d=\"M37 4 L18 34 H30 L22 60 L47 26 H35 L43 4 Z\"/>",
+ 11:"<path d=\"M4 42 C10 38 14 38 20 42 S30 46 36 42 S50 38 60 42\"/><path d=\"M4 50 C10 46 14 46 20 50 S30 54 36 50 S50 46 60 50\"/><path d=\"M4 58 C10 54 14 54 20 58 S30 62 36 58 S50 54 60 58\"/><circle cx=\"28\" cy=\"31\" r=\"5\"/><path d=\"M23 29 C23 23 33 21 35 27\"/><path d=\"M35 35 C41 29 47 26 54 29\"/><path d=\"M8 26 V10 L12 6 L16 10 V26 M6 26 H18\"/>",
+ 12:"<circle cx=\"25\" cy=\"37\" r=\"18\"/><circle cx=\"25\" cy=\"37\" r=\"5\"/><path d=\"M54 6 L58 10 L42 44 L38 40 Z\"/><path d=\"M35 39 L45 47 M39 45 L35 52\"/><circle cx=\"34\" cy=\"54\" r=\"2\"/>",
+ 13:"<path d=\"M6 44 H58\"/><path d=\"M18 44 A14 14 0 0 1 46 44\"/><path d=\"M49.4 39.3 L56.1 37.5 M45.8 32.4 L51.2 27.9 M39.6 27.7 L42.6 21.3 M32.0 26.0 L32.0 19.0 M24.4 27.7 L21.4 21.3 M18.2 32.4 L12.8 27.9 M14.6 39.3 L7.9 37.5\"/><path d=\"M14 51 H50 M22 57 H42\"/>",
+ 14:"<path d=\"M32 28 V60\"/><circle cx=\"32\" cy=\"12\" r=\"3\"/><path d=\"M29 16 H35 L34 27 H30 Z\"/><path d=\"M29 18 C22 14 15 8 9 6 C12 15 19 21 29 23 M35 18 C42 14 49 8 55 6 C52 15 45 21 35 23\"/><path d=\"M22 33 H42\"/><rect x=\"24\" y=\"36\" width=\"16\" height=\"9\" rx=\"1\"/><path d=\"M27 40.5 H37\"/>",
+ 15:"<path d=\"M6 40 H58 L50 50 H14 Z\"/><path d=\"M58 40 C62 34 60 29 55 30\"/><path d=\"M32 40 V7\"/><path d=\"M20 11 H44 L46 33 H18 Z\"/><path d=\"M18 50 L14 58 M26 50 L23 58 M34 50 L32 58 M42 50 L41 58\"/><circle cx=\"52\" cy=\"44\" r=\"1.2\" class=\"dot\"/>",
+ 16:"<path d=\"M32 22 V52\"/><path d=\"M20 7 V18 C20 25 44 25 44 18 V7\"/><path d=\"M32 4 V22\"/><path d=\"M17 11 L20 6 L23 11 M29 9 L32 3 L35 9 M41 11 L44 6 L47 11\"/><path d=\"M6 56 C12 52 16 52 22 56 S34 60 40 56 S52 52 58 56\"/>",
+ 17:"<path d=\"M6 10 C6 32 12 41 20 41 C28 41 33 32 33 10 C25 14 14 14 6 10 Z\"/><path d=\"M11 21 C13 18 16 18 17 21 M22 21 C24 18 27 18 28 21\"/><path d=\"M13 30 C17 36 23 36 27 30\"/><path d=\"M31 24 C31 46 37 55 45 55 C53 55 58 46 58 24 C50 28 39 28 31 24 Z\"/><path d=\"M36 37 C38 34 41 34 42 37 M47 37 C49 34 52 34 53 37\"/><path d=\"M38 49 C42 44 46 44 50 49\"/>",
+ 18:"<path d=\"M4 18 H60 M4 25 H60\"/><path d=\"M4 25 V60 M60 25 V60\"/><path d=\"M8 60 V42 A7 7 0 0 1 22 42 V60 M25 60 V42 A7 7 0 0 1 39 42 V60 M42 60 V42 A7 7 0 0 1 56 42 V60\"/><path d=\"M8 25 V32 A3.5 3.5 0 0 1 15 32 V25 M18 25 V32 A3.5 3.5 0 0 1 25 32 V25 M28 25 V32 A3.5 3.5 0 0 1 35 32 V25 M38 25 V32 A3.5 3.5 0 0 1 45 32 V25 M48 25 V32 A3.5 3.5 0 0 1 55 32 V25\"/><path d=\"M4 12 C14 9 22 13 32 11 S50 9 60 12\"/>",
+ 19:"<path d=\"M6 32 C18 14 40 14 50 32 L58 22 M6 32 C18 50 40 50 50 32 L58 42\"/><circle cx=\"16\" cy=\"29\" r=\"1.6\" class=\"dot\"/><path d=\"M26 6 L32 10 L38 6 M32 10 V12\"/>",
+ 20:"<g transform=\"matrix(-1 0 0 1 64 0)\"><path d=\"M20 56 C16 40 18 24 28 14 L30 6 L34 13 C42 16 48 24 52 34 C54 40 48 42 44 40 C38 38 36 44 42 56\"/><path d=\"M26 17 C21 25 21 35 24 43\"/><circle cx=\"37\" cy=\"22\" r=\"1.6\" class=\"dot\"/><circle cx=\"49\" cy=\"36\" r=\"1\" class=\"dot\"/></g><circle cx=\"12\" cy=\"11\" r=\"4\"/><path d=\"M18.0 11.0 L21.0 11.0 M16.2 6.8 L18.4 4.6 M12.0 5.0 L12.0 2.0 M7.8 6.8 L5.6 4.6 M6.0 11.0 L3.0 11.0 M7.8 15.2 L5.6 17.4 M12.0 17.0 L12.0 20.0 M16.2 15.2 L18.4 17.4\"/><path d=\"M26 22 C30 28 34 30 40 31\"/>",
+ 21:"<path d=\"M10 40 C10 30 30 28 40 32 L54 30 C58 30 58 36 54 36 L44 40 C40 46 14 48 10 40 Z\"/><path d=\"M10 38 C2 36 2 28 10 30\"/><path d=\"M54 29 C50 22 56 16 56 11 C60 17 61 25 57 29\"/><circle cx=\"26\" cy=\"35\" r=\"2\"/><path d=\"M12 52 H44\"/>",
+ 22:"<path d=\"M32 8 L54 20 L32 32 L10 20 Z\"/><path d=\"M10 20 V44 L32 56 V32 M54 20 V44 L32 56\"/><circle cx=\"32\" cy=\"20\" r=\"2.4\" class=\"dot\"/><circle cx=\"16\" cy=\"30\" r=\"2.2\" class=\"dot\"/><circle cx=\"26\" cy=\"46\" r=\"2.2\" class=\"dot\"/><circle cx=\"38\" cy=\"30\" r=\"2.2\" class=\"dot\"/><circle cx=\"43\" cy=\"38\" r=\"2.2\" class=\"dot\"/><circle cx=\"48\" cy=\"46\" r=\"2.2\" class=\"dot\"/>",
+ 23:"<path d=\"M16 22 V14 H48 C54 14 54 22 48 22 H46 V50 C46 56 40 56 40 56 H14 C8 56 8 48 14 48 H40 C40 52 42 56 40 56\"/><path d=\"M16 22 V48\"/><path d=\"M22 27 H40 M22 33 H40 M22 39 H35\"/><path d=\"M48 22 C45 22 44 18 46 15\"/>",
+ 24:"<path d=\"M10 12 L22 25 L32 23 L42 25 L54 12 L53 34 L32 55 L11 34 Z\"/><path d=\"M11 34 L22 40 L32 55 L42 40 L53 34\"/><path d=\"M21 33 L27 35 M43 33 L37 35\"/><circle cx=\"32\" cy=\"48\" r=\"2\" class=\"dot\"/><path d=\"M15 17 L21 25 M49 17 L43 25\"/>",
+ 25:"<rect x=\"6\" y=\"12\" width=\"32\" height=\"42\" rx=\"2\"/><rect x=\"10\" y=\"16\" width=\"24\" height=\"34\" rx=\"1\"/><path d=\"M22 41 C15 35 14 28 19 27 C21 26.5 22 28 22 30 C22 28 23 26.5 25 27 C30 28 29 35 22 41 Z\"/><path d=\"M45 58 L57 14 L59 15 L48 58 Z\"/><path d=\"M14 22 H30\"/>",
+ 26:"<circle cx=\"32\" cy=\"32\" r=\"25\"/><path d=\"M19 19 L45 45 M45 19 L19 45\"/><path d=\"M32 10 V54\"/><path d=\"M32 10 C43 10 43 24 32 24\"/>",
+ 27:"<path d=\"M12 18 H52\"/><path d=\"M32 10 V54 M22 54 H42\"/><circle cx=\"32\" cy=\"8\" r=\"2\"/><path d=\"M12 18 L6 36 M12 18 L18 36 M52 18 L46 36 M52 18 L58 36\"/><path d=\"M5 36 C5 43 19 43 19 36 Z M45 36 C45 43 59 43 59 36 Z\"/>",
+ 28:"<path d=\"M12 40 L21 12 L30 40 Z M14 32 H28 M17 22 H25\"/><path d=\"M21 40 V45\"/><path d=\"M36 40 L45 16 L54 40 Z M38 32 H52 M41 24 H49\"/><path d=\"M45 40 V45\"/><path d=\"M6 60 V50 L9 46 L12 50 V60 M14 60 V50 L17 46 L20 50 V60 M22 60 V50 L25 46 L28 50 V60 M30 60 V50 L33 46 L36 50 V60 M38 60 V50 L41 46 L44 50 V60 M46 60 V50 L49 46 L52 50 V60 M54 60 V50 L57 46 L60 50 V60 \"/>",
+ 29:"<path d=\"M30 58 L18 10\"/><ellipse cx=\"27.6\" cy=\"35.1\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-76 27.6 35.1)\"/><ellipse cx=\"21.4\" cy=\"36.7\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-132 21.4 36.7)\"/><ellipse cx=\"25.8\" cy=\"27.9\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-76 25.8 27.9)\"/><ellipse cx=\"19.6\" cy=\"29.5\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-132 19.6 29.5)\"/><ellipse cx=\"24.0\" cy=\"20.7\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-76 24.0 20.7)\"/><ellipse cx=\"17.8\" cy=\"22.3\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-132 17.8 22.3)\"/><ellipse cx=\"22.2\" cy=\"13.5\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-76 22.2 13.5)\"/><ellipse cx=\"16.0\" cy=\"15.1\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-132 16.0 15.1)\"/><ellipse cx=\"17.3\" cy=\"7.1\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-104 17.3 7.1)\"/><path d=\"M34 58 L46 10\"/><ellipse cx=\"42.6\" cy=\"36.7\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-48 42.6 36.7)\"/><ellipse cx=\"36.4\" cy=\"35.1\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-104 36.4 35.1)\"/><ellipse cx=\"44.4\" cy=\"29.5\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-48 44.4 29.5)\"/><ellipse cx=\"38.2\" cy=\"27.9\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-104 38.2 27.9)\"/><ellipse cx=\"46.2\" cy=\"22.3\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-48 46.2 22.3)\"/><ellipse cx=\"40.0\" cy=\"20.7\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-104 40.0 20.7)\"/><ellipse cx=\"48.0\" cy=\"15.1\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-48 48.0 15.1)\"/><ellipse cx=\"41.8\" cy=\"13.5\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-104 41.8 13.5)\"/><ellipse cx=\"46.7\" cy=\"7.1\" rx=\"3.4\" ry=\"1.5\" transform=\"rotate(-76 46.7 7.1)\"/><path d=\"M26 50 Q32 53 38 50\"/>",
+ 30:"<ellipse cx=\"23.8\" cy=\"47.5\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(188 23.8 47.5)\"/><ellipse cx=\"14.8\" cy=\"46.5\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(250 14.8 46.5)\"/><ellipse cx=\"15.4\" cy=\"37.4\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(232 15.4 37.4)\"/><ellipse cx=\"9.6\" cy=\"30.4\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(294 9.6 30.4)\"/><ellipse cx=\"16.3\" cy=\"24.3\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(276 16.3 24.3)\"/><ellipse cx=\"16.9\" cy=\"15.3\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(338 16.9 15.3)\"/><path d=\"M24.5 50.5 L22.6 49.7 L20.8 48.6 L19.1 47.3 L17.6 45.9 L16.2 44.3 L15.0 42.6 L14.0 40.8 L13.2 38.8 L12.6 36.8 L12.2 34.8 L12.0 32.7 L12.0 30.6 L12.3 28.5 L12.8 26.5 L13.5 24.5 L14.3 22.6 L15.4 20.8 L16.7 19.1 L18.1 17.6 L19.7 16.2 L21.4 15.0 L23.2 14.0\"/><ellipse cx=\"40.2\" cy=\"47.5\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(-8 40.2 47.5)\"/><ellipse cx=\"49.2\" cy=\"46.5\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(-70 49.2 46.5)\"/><ellipse cx=\"48.6\" cy=\"37.4\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(-52 48.6 37.4)\"/><ellipse cx=\"54.4\" cy=\"30.4\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(-114 54.4 30.4)\"/><ellipse cx=\"47.7\" cy=\"24.3\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(-96 47.7 24.3)\"/><ellipse cx=\"47.1\" cy=\"15.3\" rx=\"4.2\" ry=\"1.7\" transform=\"rotate(-158 47.1 15.3)\"/><path d=\"M39.5 50.5 L41.4 49.7 L43.2 48.6 L44.9 47.3 L46.4 45.9 L47.8 44.3 L49.0 42.6 L50.0 40.8 L50.8 38.8 L51.4 36.8 L51.8 34.8 L52.0 32.7 L52.0 30.6 L51.7 28.5 L51.2 26.5 L50.5 24.5 L49.7 22.6 L48.6 20.8 L47.3 19.1 L45.9 17.6 L44.3 16.2 L42.6 15.0 L40.8 14.0\"/><path d=\"M27 52 L32 49 L37 52 M29 51 L25 59 M35 51 L39 59\"/><path d=\"M24 30 L28 22 L32 28 L36 22 L40 30 V36 H24 Z\"/>"
+};
+
+// Dein Rom wächst: Jedes Siegel bringt die Stadt näher an ihr nächstes Bauwerk. Meistersiegel setzen Sterne an den Himmel.
+const cityBuildings=[
+ {name:"Casa",what:"ein kleines Haus",seals:1,d:"M192 150 V112 H240 V150 Z M188 112 L216 96 L244 112 M210 150 V132 H222 V150 M196 120 H204 V128 H196 Z"},
+ {name:"Insula",what:"ein Mietshaus",seals:3,d:"M276 150 V82 H336 V150 Z M272 82 L306 72 L340 82 M284 90 h8 v9 h-8 Z M284 108 h8 v9 h-8 Z M302 90 h8 v9 h-8 Z M302 108 h8 v9 h-8 Z M320 90 h8 v9 h-8 Z M320 108 h8 v9 h-8 Z M300 150 V128 H312 V150"},
+ {name:"Säule",what:"eine Ehrensäule",seals:6,d:"M250 150 H268 M253 146 V80 M265 146 V80 M253 146 H265 M250 80 H268 M252 75 H266 V80 M259 120 L262 112 M257 100 L261 92 M259 75 V68 M255 62 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0"},
+ {name:"Tempel",what:"einen Tempel",seals:9,d:"M344 150 H436 M348 145 H432 M352 140 H428 M360 92 V140 M374 92 V140 M388 92 V140 M402 92 V140 M416 92 V140 M352 92 H428 V86 H352 Z M348 86 L390 64 L432 86 M384 79 H396"},
+ {name:"Triumphbogen",what:"einen Triumphbogen",seals:12,d:"M122 150 V86 H182 V150 H166 V120 A14 14 0 0 0 138 120 V150 Z M120 86 V72 H184 V86 M134 79 H170 M126 150 V100 M178 150 V100 M140 72 L146 62 H158 L164 72"},
+ {name:"Aquädukt",what:"eine Wasserleitung",seals:15,d:"M556 96 H636 M556 102 H636 M558 150 V112 A8 8 0 0 1 574 112 V150 M578 150 V112 A8 8 0 0 1 594 112 V150 M598 150 V112 A8 8 0 0 1 614 112 V150 M618 150 V112 A8 8 0 0 1 634 112 V150 M558 102 V105 A3 3 0 0 1 564 105 V102 M568 102 V105 A3 3 0 0 1 574 105 V102 M578 102 V105 A3 3 0 0 1 584 105 V102 M588 102 V105 A3 3 0 0 1 594 105 V102 M598 102 V105 A3 3 0 0 1 604 105 V102 M608 102 V105 A3 3 0 0 1 614 105 V102 M618 102 V105 A3 3 0 0 1 624 105 V102 M628 102 V105 A3 3 0 0 1 634 105 V102"},
+ {name:"Basilika",what:"eine Markthalle",seals:20,d:"M16 82 L65 66 L114 82 Z M20 82 H110 V88 H20 Z M28 88 V146 M42 88 V146 M56 88 V146 M70 88 V146 M84 88 V146 M98 88 V146 M18 146 H112 V150 H18"},
+ {name:"Kolosseum",what:"das Kolosseum",seals:25,d:"M446 150 V90 C446 80 544 80 544 90 V150 M446 112 H544 M446 132 H544 M450 132 V120 A6 6 0 0 1 462 120 V132 M466 132 V120 A6 6 0 0 1 478 120 V132 M482 132 V120 A6 6 0 0 1 494 120 V132 M498 132 V120 A6 6 0 0 1 510 120 V132 M514 132 V120 A6 6 0 0 1 526 120 V132 M530 132 V120 A6 6 0 0 1 542 120 V132 M450 150 V140 A6 6 0 0 1 462 140 V150 M466 150 V140 A6 6 0 0 1 478 140 V150 M482 150 V140 A6 6 0 0 1 494 140 V150 M498 150 V140 A6 6 0 0 1 510 140 V150 M514 150 V140 A6 6 0 0 1 526 140 V150 M530 150 V140 A6 6 0 0 1 542 140 V150 M450 112 V98 A6 6 0 0 1 462 98 V112 M466 112 V98 A6 6 0 0 1 478 98 V112 M482 112 V98 A6 6 0 0 1 494 98 V112 M498 112 V98 A6 6 0 0 1 510 98 V112 M514 112 V98 A6 6 0 0 1 526 98 V112 M530 112 V98 A6 6 0 0 1 542 98 V112"},
+ {name:"Pantheon",what:"das Pantheon",seals:30,d:"M648 150 V110 H708 V150 M652 110 A26 22 0 0 1 704 110 M676 88 V84 M642 150 H714 M640 110 L654 98 M652 110 H704 M658 150 V118 M668 150 V118 M688 150 V118 M698 150 V118"}
+];
+const cityStars=[[475,49],[532,50],[206,37],[656,51],[157,34],[563,54],[661,33],[621,44],[173,51],[27,48],[76,33],[48,38],[259,51],[346,46],[543,39],[690,34],[296,45],[576,34],[307,32],[83,50],[122,44],[407,34],[418,45],[356,34],[115,32],[510,37],[441,52],[229,32],[225,50],[507,50]];
+
+function emblemSvg(n,cls=''){
+  const art=emblemArt[n];
+  if(!art)return '';
+  return '<svg class="emblem-art '+cls+'" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art+'</svg>';
+}
+// Das Wappen einer Lektion: grau ohne Siegel, golden mit Siegel, mit Lorbeerring als Meistersiegel.
+function emblem(n,size=''){
+  const state_=isMaster(n)?'master':state.seals?.[n]?'earned':'open';
+  return '<span class="emblem '+state_+(size?' '+size:'')+'">'+emblemSvg(n)+'</span>';
+}
+function cityProgress(){
+  const seals=sealCount(), built=cityBuildings.filter(b=>seals>=b.seals);
+  const next=cityBuildings.find(b=>seals<b.seals);
+  return {seals,built,next,stars:masterCount()};
+}
+function cityScene(){
+  const c=cityProgress();
+  const buildings=cityBuildings.map(b=>'<path class="'+(c.seals>=b.seals?'built':'plan')+'" d="'+b.d+'"><title>'+esc(b.name)+(c.seals>=b.seals?'':' · ab '+b.seals+' Siegeln')+'</title></path>').join('');
+  const stars=cityStars.slice(0,c.stars).map(([x,y])=>'<path class="star" d="M'+x+' '+(y-5)+' L'+(x+1.5)+' '+(y-1.5)+' L'+(x+5)+' '+y+' L'+(x+1.5)+' '+(y+1.5)+' L'+x+' '+(y+5)+' L'+(x-1.5)+' '+(y+1.5)+' L'+(x-5)+' '+y+' L'+(x-1.5)+' '+(y-1.5)+' Z"/>').join('');
+  return '<section class="sheet city"><div class="row"><div><div class="eyebrow">'+ic('temple')+' Roma crescit</div><h2>Dein Rom wächst</h2></div><span class="muted">'+c.built.length+' von '+cityBuildings.length+' Bauwerken</span></div>'+
+    '<svg class="city-art" viewBox="0 24 720 130" role="img" aria-label="Deine Stadt mit '+c.built.length+' von '+cityBuildings.length+' Bauwerken und '+count(c.stars,'Stern','Sternen')+'">'+
+    '<path class="ground" d="M0 150 H720"/>'+stars+'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+buildings+'</g></svg>'+
+    '<p>'+(c.next?'Mit '+(c.next.seals-c.seals===1?'einem weiteren Siegel':(c.next.seals-c.seals)+' weiteren Siegeln')+' baust du '+c.next.what+'.':'Deine Stadt ist vollständig. Roma aeterna!')+' Jedes Meistersiegel setzt einen Stern an den Himmel'+(c.stars?' (bisher '+c.stars+')':'')+'.</p></section>';
+}
+// Für das Ergebnis: Welches Bauwerk ist mit dem neuen Siegel dazugekommen?
+function newBuilding(sealsBefore){
+  return cityBuildings.find(b=>sealsBefore<b.seals&&sealCount()>=b.seals);
 }
 
 'use strict';
@@ -2945,8 +3047,9 @@ const helpTopics={
     'Morgen kannst du dir ein neues Tagesziel holen. Du kannst auch einen Tag Pause machen. Deine bisherigen Tagesziele bleiben erhalten.'],
   siegel:['Wie bekomme ich ein Lektionssiegel?',
     'Öffne den Lernweg, wähle eine Lektion und starte den Lektionscheck. Löse mindestens sechs von acht Aufgaben richtig. Dann bekommst du für diese Lektion ein Siegel.',
-    'Ein Häkchen im Lernweg zeigt dir, welche Lektionen du schon geschafft hast.',
-    'Sitzen danach 80 % der Wörter einer Lektion sicher, wird dein Siegel golden: Das ist das Meistersiegel. Ist das Wagenrennen schon freigeschaltet, bekommst du dafür fünf Münzen.'],
+    'Jede Lektion hat ein eigenes Wappenbild. Mit dem Siegel leuchtet es golden, und ein Häkchen zeigt dir, dass du die Lektion geschafft hast.',
+    'Sitzen danach 80 % der Wörter einer Lektion sicher, bekommt das Wappen einen Lorbeerkranz: Das ist das Meistersiegel. Ist das Wagenrennen schon freigeschaltet, bekommst du dafür fünf Münzen.',
+    'Mit deinen Siegeln wächst auch deine Stadt Rom im Lernweg: vom kleinen Haus bis zum Pantheon. Jedes Meistersiegel setzt einen Stern an ihren Himmel.'],
   spiele:['Wie schalte ich ein Spiel frei?',
     'Schau auf die Spielkarten in der Schatzkammer. Dort steht zum Beispiel „5 Siegel oder 7 Tagesziele“. Sobald du fünf Siegel gesammelt oder an sieben Tagen dein Tagesziel erreicht hast, kannst du spielen.',
     'Für das Wagenrennen deckst du alle neun Fundstücke einer Vitrine auf. An jedem Tag mit vier beantworteten Aufgaben kannst du einen Fund aufdecken. Deine erste Fahrt ist gratis. Ab der Freischaltung bringt jede richtige Antwort beim ersten Versuch eine Münze, eine eingetippte sogar zwei. Hast du alle fälligen Aufgaben aufgefrischt, gibt es einmal am Tag drei Extramünzen. Jede weitere Fahrt kostet acht Münzen.']
@@ -3033,7 +3136,7 @@ function next(){let s=state.session;if(!s||s.answers.length!==s.index+1)return;i
 function result(){let r=state.rounds.at(-1);if(!r)return overview();
 if(r.duel)return '<div class="question-box"><section class="sheet"><div class="eyebrow">'+ic('flame')+' Lateinduell</div><h1 class="result-title">Certamen finitum! Das Duell ist vorbei.</h1>'+duelResult(r)+'<p>Das Duell zählt nicht zu deinem Lernstand. Für deine Wiederholungen spiel eine Tagesrunde.</p><div class="actions spaced">'+cta('Revanche','duel-setup','repeat')+soft('Zur Übersicht','home','grid')+'</div></section></div>';
 const retries=r.retries?'<p>Im zweiten Versuch hast du '+r.retryScore+' von '+r.retries+' Aufgaben richtig gelöst.</p>':'';
-const masters=(r.newMasters||[]).map(n=>'<aside class="milestone"><span>'+ic('shield')+' <strong>Meistersiegel für Lektion '+n+'!'+(raceUnlockProgress()===9?' +'+masterBonus+' Münzen':'')+'</strong></span>'+rewardButton('Ansehen','chapter:'+n,'textbtn')+'</aside>').join('');
+const masters=(r.newMasters||[]).map(n=>'<aside class="milestone"><span>'+emblem(n,'tiny')+' <strong>Meistersiegel für Lektion '+n+'!'+(raceUnlockProgress()===9?' +'+masterBonus+' Münzen':'')+'</strong></span>'+rewardButton('Ansehen','chapter:'+n,'textbtn')+'</aside>').join('');
 const luck=r.fortune?'<aside class="milestone"><span>'+ic('sun')+' <strong>Fortuna lächelt dir zu: +'+count(r.fortune,'Münze','Münzen')+'</strong></span></aside>':'';
 const cleared=r.cleared?'<aside class="milestone"><span>'+ic('sun')+' <strong>Alles aufgefrischt!'+(r.clearCoins?' +'+count(r.clearCoins,'Münze','Münzen')+' fürs Wagenrennen':'')+'</strong></span></aside>':'';
 const more=studyPool().some(c=>isDue(c)||!cardOf(c));

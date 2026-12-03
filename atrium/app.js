@@ -192,8 +192,9 @@ const helpTopics={
     'Morgen kannst du dir ein neues Tagesziel holen. Du kannst auch einen Tag Pause machen. Deine bisherigen Tagesziele bleiben erhalten.'],
   siegel:['Wie bekomme ich ein Lektionssiegel?',
     'Öffne den Lernweg, wähle eine Lektion und starte den Lektionscheck. Löse mindestens sechs von acht Aufgaben richtig. Dann bekommst du für diese Lektion ein Siegel.',
-    'Ein Häkchen im Lernweg zeigt dir, welche Lektionen du schon geschafft hast.',
-    'Sitzen danach 80 % der Wörter einer Lektion sicher, wird dein Siegel golden: Das ist das Meistersiegel. Ist das Wagenrennen schon freigeschaltet, bekommst du dafür fünf Münzen.'],
+    'Jede Lektion hat ein eigenes Wappenbild. Mit dem Siegel leuchtet es golden, und ein Häkchen zeigt dir, dass du die Lektion geschafft hast.',
+    'Sitzen danach 80 % der Wörter einer Lektion sicher, bekommt das Wappen einen Lorbeerkranz: Das ist das Meistersiegel. Ist das Wagenrennen schon freigeschaltet, bekommst du dafür fünf Münzen.',
+    'Mit deinen Siegeln wächst auch deine Stadt Rom im Lernweg: vom kleinen Haus bis zum Pantheon. Jedes Meistersiegel setzt einen Stern an ihren Himmel.'],
   spiele:['Wie schalte ich ein Spiel frei?',
     'Schau auf die Spielkarten in der Schatzkammer. Dort steht zum Beispiel „5 Siegel oder 7 Tagesziele“. Sobald du fünf Siegel gesammelt oder an sieben Tagen dein Tagesziel erreicht hast, kannst du spielen.',
     'Für das Wagenrennen deckst du alle neun Fundstücke einer Vitrine auf. An jedem Tag mit vier beantworteten Aufgaben kannst du einen Fund aufdecken. Deine erste Fahrt ist gratis. Ab der Freischaltung bringt jede richtige Antwort beim ersten Versuch eine Münze, eine eingetippte sogar zwei. Hast du alle fälligen Aufgaben aufgefrischt, gibt es einmal am Tag drei Extramünzen. Jede weitere Fahrt kostet acht Münzen.']
@@ -280,7 +281,7 @@ function next(){let s=state.session;if(!s||s.answers.length!==s.index+1)return;i
 function result(){let r=state.rounds.at(-1);if(!r)return overview();
 if(r.duel)return '<div class="question-box"><section class="sheet"><div class="eyebrow">'+ic('flame')+' Lateinduell</div><h1 class="result-title">Certamen finitum! Das Duell ist vorbei.</h1>'+duelResult(r)+'<p>Das Duell zählt nicht zu deinem Lernstand. Für deine Wiederholungen spiel eine Tagesrunde.</p><div class="actions spaced">'+cta('Revanche','duel-setup','repeat')+soft('Zur Übersicht','home','grid')+'</div></section></div>';
 const retries=r.retries?'<p>Im zweiten Versuch hast du '+r.retryScore+' von '+r.retries+' Aufgaben richtig gelöst.</p>':'';
-const masters=(r.newMasters||[]).map(n=>'<aside class="milestone"><span>'+ic('shield')+' <strong>Meistersiegel für Lektion '+n+'!'+(raceUnlockProgress()===9?' +'+masterBonus+' Münzen':'')+'</strong></span>'+rewardButton('Ansehen','chapter:'+n,'textbtn')+'</aside>').join('');
+const masters=(r.newMasters||[]).map(n=>'<aside class="milestone"><span>'+emblem(n,'tiny')+' <strong>Meistersiegel für Lektion '+n+'!'+(raceUnlockProgress()===9?' +'+masterBonus+' Münzen':'')+'</strong></span>'+rewardButton('Ansehen','chapter:'+n,'textbtn')+'</aside>').join('');
 const luck=r.fortune?'<aside class="milestone"><span>'+ic('sun')+' <strong>Fortuna lächelt dir zu: +'+count(r.fortune,'Münze','Münzen')+'</strong></span></aside>':'';
 const cleared=r.cleared?'<aside class="milestone"><span>'+ic('sun')+' <strong>Alles aufgefrischt!'+(r.clearCoins?' +'+count(r.clearCoins,'Münze','Münzen')+' fürs Wagenrennen':'')+'</strong></span></aside>':'';
 const more=studyPool().some(c=>isDue(c)||!cardOf(c));
