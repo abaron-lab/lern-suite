@@ -3,7 +3,7 @@ const paths={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
  book:'<path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1Zm0 0v14"/>',
  temple:'<path d="m2 8 10-5 10 5H2Zm2 3h16M5 19h14M3 22h18M6 13v4m4-4v4m4-4v4m4-4v4"/>',
- chart:'<path d="M3 20h18M6 16v-5m6 5V6m6 10V3"/>',gear:'<path d="m10 3 .6-1h2.8l.6 2 2 .9 2-.5 1.9 2.2-.7 2 .8 2 1.8 1v2.4l-1.9 1-.7 1.8.5 2-1.9 1.9-2-.5-1.9.8-.9 1.9h-2.6l-.8-2-2-.8-2 .5L3.7 18l.6-2-.8-1.9-1.7-.8v-2.6l1.8-.9.7-2-.5-1.9 2-1.8 2 .5 2-.9Z" transform="translate(1 0) scale(.93)"/><circle cx="12" cy="12" r="3"/>',
+ chart:'<path d="M3 20h18M6 16v-5m6 5V6m6 10V3"/>',sound:'<path d="M4 9v6h4l5 4V5L8 9H4Zm12 0a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',gear:'<path d="m10 3 .6-1h2.8l.6 2 2 .9 2-.5 1.9 2.2-.7 2 .8 2 1.8 1v2.4l-1.9 1-.7 1.8.5 2-1.9 1.9-2-.5-1.9.8-.9 1.9h-2.6l-.8-2-2-.8-2 .5L3.7 18l.6-2-.8-1.9-1.7-.8v-2.6l1.8-.9.7-2-.5-1.9 2-1.8 2 .5 2-.9Z" transform="translate(1 0) scale(.93)"/><circle cx="12" cy="12" r="3"/>',
  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
  play:'<path d="m7 4 13 8-13 8Z" fill="currentColor" stroke="none"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
@@ -41,7 +41,7 @@ function storeProgress(key,progress){
 }
 const today=(offset=0)=>{let d=new Date();d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const longDate=()=>new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
-const bank=()=>[...vocabulary,...state.custom,...(state.museumWords||[]),...grammar,...formCards()];
+const bank=()=>[...vocabulary,...state.custom,...(state.museumWords||[]),...grammar,...sentences,...formCards()];
 const available=()=>bank().filter(c=>c.lesson<=state.lesson);
 const studyPool=()=>available().filter(c=>state.scope!=='current'||c.lesson===state.lesson);
 const bandLabel=n=>n<=15?'Lektionen 1–15':'Lektionen 16–30';
@@ -61,7 +61,7 @@ return '<aside class="week"><div class="panel-title">'+ic('calendar')+'<h2>Deine
 function area(link,cls,icon,title,desc,foot){return '<a class="area '+cls+'" href="#'+link+'"><div class="tile">'+ic(icon)+'</div><h3>'+title+'</h3><p>'+desc+'</p><div class="card-foot">'+foot+'</div></a>'}
 function overview(){let ongoing=state.session;const pool=studyPool();return intro('Dein Lernraum','Salve! Bereit für eine kleine Runde Latein?',selectedLesson())+'<div class="primary-grid"><section class="hero"><img class="art" src="assets/forum.webp" alt=""><div class="hero-content"><div class="eyebrow">'+ic('sun')+' Tägliches Training</div><h2>Deine Tagesrunde</h2><p>'+roundPreview(pool)+'</p><div class="meta"><span>'+ic('clock')+' ca. 6 Min.</span><span>'+ic('stack')+' 10 Aufgaben</span>'+(masteryLine()?'<span>'+ic('check')+' '+masteryLine()+'</span>':'')+'</div>'+cta(ongoing?'Runde fortsetzen':'Training starten',ongoing?'resume':'daily')+'</div></section>'+week()+'</div>'+rewardOverview()+'<div class="section-heading"><h2>Deine Lernbereiche</h2></div><div class="areas">'+area('vokabeln','','book','Vokabeln','Übe lateinische Wörter und ihre Bedeutungen.',count(pool.filter(c=>c.kind==='v').length,'Vokabel','Vokabeln')+' im Lernset')+area('grammatik','blue','temple','Grammatik','Entdecke Formen, Endungen und Satzbau.',(state.scope==='current'?'Lektion '+state.lesson:count(state.lesson,'Lektion','Lektionen')+' freigeschaltet'))+area('wiederholen','purple','repeat','Wiederholen','Festige, was du schon einmal gelernt hast.',count(due().length,'Aufgabe','Aufgaben')+' fällig')+'</div><div class="statusline">'+ic('book')+' '+(state.scope==='current'?'Nur Lektion ':'Lernstoff bis Lektion ')+state.lesson+' <button class="textbtn" data-act="settings">Anpassen</button></div>'}
 function vocab(){let words=studyPool().filter(c=>c.kind==='v').sort((a,b)=>b.lesson-a.lesson);return intro('Vokabeln','Grundwortschatz und eigene Wörter für deinen Lernstoff.',selectedLesson())+'<section class="sheet"><div class="row"><h2>Dein Wortschatz</h2><div class="actions">'+soft('Wort ergänzen','add','plus')+cta('Vokabeln üben','vtrain')+'</div></div><label class="field">Wort suchen<input class="filter" id="search" type="search" placeholder="Latein oder Deutsch"></label><div class="library" id="wordlist">'+wordList(words)+'</div></section>'}
-function wordList(words){return words.map(w=>{const form=lernform(w);return '<div class="entry"><div><small class="word-lesson">Lektion '+w.lesson+'</small><strong lang="la">'+esc(w.latin)+'</strong>'+(form&&form!==w.latin?'<small class="lernform" lang="la">'+esc(form)+'</small>':'')+'</div><span>'+esc(w.de)+'</span></div>'}).join('')||'<p>Kein passendes Wort gefunden.</p>'}
+function wordList(words){return words.map(w=>{const form=lernform(w);return '<div class="entry"><div><small class="word-lesson">Lektion '+w.lesson+'</small><strong lang="la">'+esc(w.latin)+'</strong>'+(form&&form!==w.latin?'<small class="lernform" lang="la">'+esc(form)+'</small>':'')+(derivativeOf(w)?'<small class="lernform">Merkhilfe: '+esc(derivativeOf(w))+'</small>':'')+'</div><span class="word-side">'+esc(w.de)+(canSpeak()?'<button type="button" class="listen-mini" data-speak="'+esc(bareLatin(w))+'" aria-label="Vorlesen: '+esc(w.latin)+'">'+ic('sound')+'</button>':'')+'</span></div>'}).join('')||'<p>Kein passendes Wort gefunden.</p>'}
 function formsSheet(){
   const cards=formCards().filter(c=>state.scope!=='current'||c.lesson===state.lesson);
   if(!cards.length)return '';
@@ -69,7 +69,13 @@ function formsSheet(){
   const sure=cards.filter(c=>(state.cards[c.id]?.level??0)>=3).length;
   return '<section class="sheet"><div class="row"><div><div class="help-label"><h2>Formen-Trainer</h2>'+helpLink('formen')+'</div><p>Bilde und bestimme Formen mit deinen Vokabeln. '+sure+' von '+cards.length+' Formen sitzen schon sicher.</p></div>'+cta('Formen üben','forms')+'</div><div class="chips">'+groups.map(g=>'<span class="chip">'+esc(g)+'</span>').join('')+'</div></section>';
 }
-function gram(){return intro('Grammatik','Übe die Grammatik deiner Auswahl oder starte eine einzelne Lektion.',selectedLesson())+'<section class="sheet">'+chapterNote(state.lesson)+'</section>'+formsSheet()+'<section class="sheet"><div class="row"><h2>Deine Lektionen</h2>'+cta('Grammatik üben','gtrain')+'</div><div class="library">'+lessons.slice(0,state.lesson).map((t,i)=>state.scope==='current'&&i+1!==state.lesson?'':'<button class="entry" data-act="lesson-'+(i+1)+'"><div><span>Lektion '+(i+1)+'</span><br><strong>'+lessonTitles[i]+'</strong><br><span>'+t+'</span></div>'+ic('play')+'</button>').reverse().join('')+'</div></section>'}
+function sentenceSheet(){
+  const cards=sentences.filter(c=>c.lesson<=state.lesson&&(state.scope!=='current'||c.lesson===state.lesson));
+  if(!cards.length)return '';
+  const sure=cards.filter(c=>(state.cards[c.id]?.level??0)>=3).length;
+  return '<section class="sheet"><div class="row"><div><div class="help-label"><h2>Satz-Werkstatt</h2>'+helpLink('saetze')+'</div><p>Prädikat und Subjekt finden, Übersetzungen bauen. '+sure+' von '+count(cards.length,'Satz','Sätzen')+' sitzen sicher.</p></div>'+cta('Sätze üben','sentences')+'</div></section>';
+}
+function gram(){return intro('Grammatik','Übe die Grammatik deiner Auswahl oder starte eine einzelne Lektion.',selectedLesson())+'<section class="sheet">'+chapterNote(state.lesson)+'</section>'+formsSheet()+sentenceSheet()+'<section class="sheet"><div class="row"><h2>Deine Lektionen</h2>'+cta('Grammatik üben','gtrain')+'</div><div class="library">'+lessons.slice(0,state.lesson).map((t,i)=>state.scope==='current'&&i+1!==state.lesson?'':'<button class="entry" data-act="lesson-'+(i+1)+'"><div><span>Lektion '+(i+1)+'</span><br><strong>'+lessonTitles[i]+'</strong><br><span>'+t+'</span></div>'+ic('play')+'</button>').reverse().join('')+'</div></section>'}
 function review(){let items=due();return intro('Wiederholen','Hier findest du Wörter und Formen, die wieder an der Reihe sind.')+'<section class="sheet"><div class="row"><h2>'+count(items.length,'fällige Aufgabe','fällige Aufgaben')+'</h2>'+(items.length?cta('Wiederholung starten','review'):'')+'</div>'+(items.length?'<div class="library">'+items.map(c=>'<div class="entry"><strong>'+esc(c.latin||c.topic)+'</strong><span>'+(c.kind==='v'?'Vokabel':'Grammatik')+'</span></div>').join('')+'</div>':'<p class="empty">Alles aufgefrischt! Schwierige Aufgaben erscheinen hier direkt nach dem Üben. Richtig gelöste kommen mit etwas Abstand zurück.</p>'+cta('Tagesrunde starten','daily'))+'</section>'}
 let chartWeek=0;
 let chartDay;
@@ -158,6 +164,9 @@ function dialogTitle(t){return '<div class="row"><h2>'+t+'</h2><button class="cl
 const helpTopics={
   unterricht:['Wie stelle ich meine Unterrichtslektion ein?',
     'Tippe in der Übersicht auf „Deine Unterrichtslektion“. Wähle die Geschichte, bei der ihr gerade in der Klasse seid, und tippe auf „Lernstoff speichern“.'],
+  saetze:['Was passiert in der Satz-Werkstatt?',
+    'Hier übst du ganze Sätze zu den Grammatikthemen deiner Lektionen. Zuerst suchst du Prädikat und Subjekt. Später baust du die deutsche Übersetzung aus Wortkarten zusammen. Vorsicht: Unter den Karten sind auch Fallen.',
+    'Mit „Anhören“ liest dir Atrium lateinische Wörter und Sätze vor. Das klappt, wenn dein Gerät eine Sprachausgabe hat.'],
   koennen:['Wann sitzt etwas sicher?',
     'Jede Aufgabe hat eine Stufe von 0 bis 5. Richtig gelöst steigt sie um eins, falsch gelöst fällt sie auf 0. Ab Stufe 3 sitzt ein Wort oder eine Form sicher. Dafür musst du sie an mindestens drei Tagen mit Abstand richtig lösen.',
     'Unter „Hier wackelt es noch“ stehen Aufgaben, die du zuletzt falsch gelöst hast. Übe sie gezielt, dann verschwinden sie von der Liste.'],
@@ -216,7 +225,7 @@ document.addEventListener('change',e=>{
 function addWord(){showDialog(dialogTitle('Eigene Vokabel')+'<form id="wordform"><p>Ergänze ein Wort aus deinem Buch oder Heft.</p><label class="field">Latein<input class="filter" name="latin" maxlength="90" required></label><label class="field">Deutsch<input class="filter" name="de" maxlength="140" required></label><label class="field">Lektion<select class="filter select" name="lesson">'+lessons.slice(0,state.lesson).map((t,i)=>'<option '+(i+1===state.lesson?'selected':'')+' value="'+(i+1)+'">'+(i+1)+'</option>').join('')+'</select></label><p class="form-error" role="alert" id="err"></p><button class="btn">Vokabel speichern</button></form>')}
 function ordered(pool){return mixed(pool).sort((a,b)=>priority(a)-priority(b))}
 function priority(c){let p=state.cards[c.id];if(!p)return 1;if(p.due<=today())return 0;return 2}
-function makeQ(c,wordPool=studyPool()){if(c.kind==='f')return formQuestion(c);if(c.kind==='g')return {id:c.id,label:'Grammatik · Lektion '+c.lesson,prompt:c.prompt,answer:c.correct,options:mixed([c.correct,...c.wrong]),why:c.why};return vocabQuestion(c,wordPool)}
+function makeQ(c,wordPool=studyPool()){if(c.kind==='f')return formQuestion(c);if(c.kind==='s')return sentenceQuestion(c);if(c.kind==='g')return {id:c.id,label:'Grammatik · Lektion '+c.lesson,prompt:c.prompt,answer:c.correct,options:mixed([c.correct,...c.wrong]),why:c.why};return vocabQuestion(c,wordPool)}
 function begin(type){if(state.session){showDialog(dialogTitle('Runde fortsetzen?')+'<p>Du hast noch eine angefangene Runde. Bereits beantwortete Aufgaben zählen zu deinem Lernziel.</p><div class="actions">'+cta('Fortsetzen','resume')+soft('Neue Runde beginnen','replace-'+type)+'</div>');return}launch(type)}
 function launch(type){const pool=type==='review'?available():studyPool();let chosen,title;
 let checkLesson;
@@ -234,6 +243,7 @@ if(type.startsWith('check-')){
 }
 else if(type==='daily'){chosen=dailyRound(pool);title='Tagesrunde'}
 else if(type==='weak'||type.startsWith('weak-')){chosen=weakRound(type);title='Wackelige Aufgaben'}
+else if(type==='sentences'){chosen=pickForRound(pool.filter(c=>c.kind==='s'),{size:6,fresh:3});title='Satz-Werkstatt'}
 else if(type==='forms'){chosen=pickForRound(pool.filter(c=>c.kind==='f'),{size:8,fresh:3});title='Formen-Trainer'}
 else{let single=type.startsWith('lesson-');let cards=type==='review'?due():pool.filter(w=>single?w.kind==='g'&&w.lesson===Number(type.slice(7)):w.kind===(type==='vtrain'?'v':'g'));chosen=ordered(cards).slice(0,type==='review'?10:8);title=single?'Grammatik · Lektion '+type.slice(7):({review:'Wiederholung',vtrain:'Vokabeltraining',gtrain:'Grammatiktraining'})[type]}
 if(!chosen.length){go('wiederholen');return}const wordPool=checkLesson?bank().filter(c=>c.lesson===checkLesson):studyPool();state.session={title,checkLesson,kind:type,dueAtStart:due().length,questions:chosen.map(c=>makeQ(c,wordPool)),index:0,answers:[]};save();go('training')}
@@ -267,12 +277,14 @@ function render(reset=true){let r=getRoute();document.querySelector('#nav').inne
 document.querySelector('#settings').innerHTML=ic('gear');document.querySelector('#settings').onclick=settings;
 document.querySelector('.header-help').onclick=()=>showHelp();
 document.addEventListener('click',event=>{
+  const speakButton=event.target.closest('[data-speak]');
+  if(speakButton)speakLatin(speakButton.dataset.speak);
   const helpButton=event.target.closest('[data-help]');
   if(helpButton)showHelp(helpButton.dataset.help);
   const chartButton=event.target.closest('[data-chart-shift], [data-chart-day]');
   if(chartButton)changeChart(chartButton);
 });
-document.addEventListener('click',e=>{let reward=e.target.closest('[data-prize]')?.dataset.prize;if(reward){handleReward(reward);return}let a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;if(a==='close')modal.close();else if(a==='settings')settings();else if(a==='add')addWord();else if(a==='resume'){if(modal.open)modal.close();go('training')}else if(a==='pause'||a==='home')go('uebersicht');else if(a==='next')next();else if(a==='giveup')answerTyped('');else if(a==='overrule')overruleAnswer();else if(a.startsWith('answer-'))answer(Number(a.slice(7)));else if(a.startsWith('replace-')){modal.close();launch(a.slice(8))}else begin(a)});
+document.addEventListener('click',e=>{let reward=e.target.closest('[data-prize]')?.dataset.prize;if(reward){handleReward(reward);return}let a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;if(a==='close')modal.close();else if(a==='settings')settings();else if(a==='add')addWord();else if(a==='resume'){if(modal.open)modal.close();go('training')}else if(a==='pause'||a==='home')go('uebersicht');else if(a==='next')next();else if(a==='giveup')giveUp();else if(/^(pick-|unpick-|buildcheck)/.test(a))buildAct(a);else if(a==='overrule')overruleAnswer();else if(a.startsWith('answer-'))answer(Number(a.slice(7)));else if(a.startsWith('replace-')){modal.close();launch(a.slice(8))}else begin(a)});
 document.addEventListener('input',e=>{if(e.target.id==='search'){const term=e.target.value.trim().toLocaleLowerCase('de');document.querySelector('#wordlist').innerHTML=wordList(studyPool().filter(w=>w.kind==='v'&&(w.latin+' '+w.de).toLocaleLowerCase('de').includes(term)))}});
 document.addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);if(e.target.id==='typed'){answerTyped(f.get('reply')||'');return}if(e.target.id==='prefs'){const lesson=Number(f.get('lesson'));const scope=f.get('scope')==='current'?'current':'mix';if(lesson<1||lesson>lessonTitles.length)return;if(lesson!==state.lesson||scope!==state.scope)state.session=null;state.lesson=lesson;state.scope=scope}else if(e.target.id==='wordform'){const latin=f.get('latin').trim(),de=f.get('de').trim();if(!latin||!de){document.querySelector('#err').textContent='Bitte fülle beide Wörter aus.';return}if(bank().some(w=>w.latin?.toLowerCase()===latin.toLowerCase()&&w.de.toLowerCase()===de.toLowerCase())){document.querySelector('#err').textContent='Dieses Wortpaar ist schon vorhanden.';return}state.custom.push({id:'u'+crypto.randomUUID(),kind:'v',latin,de,lesson:Number(f.get('lesson'))})}else return;save();modal.close();render()});
 modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}});

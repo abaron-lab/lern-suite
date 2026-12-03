@@ -8,6 +8,8 @@ Atrium begleitet beide Bände von **ROMA A** (Lektionen 1–30) mit selbst erste
 - Neue Vokabeln werden angekreuzt. Sobald ein Wort zweimal gewusst wurde, wird es eingetippt. Falsche Antworten haben dieselbe Wortart, oft auch ein ähnlich aussehendes Wort.
 - Lernformen im Wortschatz (Genitiv und Genus, Stammformen, Adjektivendungen). Bekannte Wörter fragen manchmal nach Genitiv, Genus oder Perfekt.
 - Ein Formen-Trainer erzeugt Aufgaben zu Deklination, Konjugation und KNG aus dem Wortschatz bis zur Unterrichtslektion. Zwei Formen-Aufgaben sind in jeder Tagesrunde.
+- Eine Satz-Werkstatt mit 90 Sätzen zu den Grammatikthemen aller Lektionen: Prädikat und Subjekt finden, Übersetzungen aus Wortkarten bauen. Ein Satz ist in jeder Tagesrunde.
+- Merkhilfen aus Fremdwörtern für rund 400 Vokabeln (*aqua* → Aquarium) und Vorlesen über die Sprachausgabe des Browsers.
 - Ein Lernweg mit einem Siegel pro Lektion (der Lektionscheck prüft Wörter, Grammatik und Formen) und einer Urkunde zum Abschluss.
 - Der Fortschritt zeigt, wie viele Wörter pro Lektion sicher sitzen, und listet wackelige Aufgaben zum gezielten Üben. Mit Siegel und 80 % sicheren Wörtern wird ein Lektionssiegel zum Meistersiegel.
 - Wagenrennen mit Lateintoren, fünf weitere Minispiele, 45 römische Fundstücke (ihr lateinischer Name kommt als Bonusvokabel ins Lernset) und eine Galerie für eigene Bodenmosaike.

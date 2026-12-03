@@ -2,7 +2,7 @@
 
 // Lernlogik der Übungsrunden: Dosierung, Antwortauswahl, Eintippen und Bewertung.
 
-const roundPlan={v:{size:6,fresh:4},g:{size:2,fresh:1},f:{size:2,fresh:1}};
+const roundPlan={v:{size:5,fresh:4},s:{size:1,fresh:1},g:{size:2,fresh:1},f:{size:2,fresh:1}};
 const reviewDays=[0,1,3,7,14,30];
 const typedFromLevel=2;
 const clearBonus=3;
@@ -28,7 +28,10 @@ function pickForRound(pool,{size,fresh:freshCap}){
   return mixed(chosen);
 }
 function dailyRound(pool){
-  const words=pickForRound(pool.filter(c=>c.kind==='v'),roundPlan.v);
+  const said=pickForRound(pool.filter(c=>c.kind==='s'),roundPlan.s);
+  const words=pickForRound(pool.filter(c=>c.kind==='v'),{...roundPlan.v,size:roundPlan.v.size+roundPlan.s.size-said.length});
+  // Der Satz kommt in die Mitte der Runde, wenn die ersten Wörter wach gemacht haben.
+  words.splice(2,0,...said);
   const skills=pickForRound(pool.filter(c=>c.kind==='f'),roundPlan.f);
   const questions=pickForRound(pool.filter(c=>c.kind==='g'),{...roundPlan.g,size:roundPlan.g.size+roundPlan.f.size-skills.length});
   // Grammatik und Formen abwechselnd zwischen die Vokabeln setzen.
@@ -138,7 +141,9 @@ function vocabQuestion(c,wordPool){
   const reverse=Math.random()<(level>=3?.5:typed?.3:.28);
   const from=reverse?'de':'latin', to=reverse?'latin':'de';
   const form=lernform(c);
-  const base={id:c.id,label:'Vokabeln · Lektion '+c.lesson,answer:c[to],why:c.latin+' bedeutet „'+c.de+'“.'+(form&&form!==c.latin?' Lernform: '+form+'.':'')};
+  const hint=derivativeOf(c);
+  const base={id:c.id,label:'Vokabeln · Lektion '+c.lesson,answer:c[to],speak:bareLatin(c),speakAfter:reverse,
+    why:c.latin+' bedeutet „'+c.de+'“.'+(form&&form!==c.latin?' Lernform: '+form+'.':'')+(hint?' Merkhilfe: '+hint+'.':'')};
   // Bekannte Wörter fragen manchmal nach der Lernform: Genitiv, Genus oder Perfekt.
   const formAsk=level>=1&&Math.random()<.35?lernformQuestion(c):null;
   if(formAsk)return {...base,label:'Lernform · Lektion '+c.lesson,...formAsk};
@@ -155,7 +160,7 @@ function isRight(session,i){
 }
 function coinValue(question,correct){
   if(!correct||isRetry(question))return 0;
-  return question.type==='input'?2:1;
+  return question.type==='input'||question.type==='build'?2:1;
 }
 function firstTryScore(session){
   return session.questions.reduce((sum,q,i)=>sum+(!isRetry(q)&&i<session.answers.length&&isRight(session,i)?1:0),0);
@@ -218,7 +223,8 @@ function questionView(session){
   const i=session.index, q=session.questions[i], answered=session.answers.length>i;
   const retryTag=isRetry(q)?'<span class="smalltag retry-tag">'+ic('repeat')+' Zweiter Versuch</span>':'';
   let body;
-  if(q.type==='input'){
+  if(q.type==='build')body=buildView(session);
+  else if(q.type==='input'){
     const given=session.answers[i], right=answered&&isRight(session,i);
     body='<form id="typed" class="typed-answer" autocomplete="off"><label class="sr-only" for="reply">Deine Antwort</label>'+
       '<input id="reply" name="reply" class="filter typed-input'+(answered?(right?' right':' wrong'):'')+'" lang="'+q.lang+'" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="120" '+
@@ -228,7 +234,8 @@ function questionView(session){
     const selected=session.answers[i];
     body='<div class="choices">'+q.options.map((o,j)=>'<button class="choice '+(answered?(o===q.answer?'right':o===selected?'wrong':''):'')+'" data-act="answer-'+j+'" '+(answered?'disabled':'')+'>'+esc(o)+'</button>').join('')+'</div>';
   }
-  return '<span class="smalltag">'+esc(q.label)+'</span>'+retryTag+'<h1>'+esc(q.prompt)+'</h1>'+body+(answered?feedbackView(session):'');
+  const listen=q.speak&&canSpeak()&&(!q.speakAfter||answered)?'<button type="button" class="soft listen" data-speak="'+esc(q.speak)+'" aria-label="Lateinisch vorlesen: '+esc(q.speak)+'">'+ic('sound')+'Anhören</button>':'';
+  return '<span class="smalltag">'+esc(q.label)+'</span>'+retryTag+'<h1>'+esc(q.prompt)+'</h1>'+listen+body+(answered?feedbackView(session):'');
 }
 function feedbackView(session){
   const i=session.index, q=session.questions[i], right=isRight(session,i), note=session.notes?.[i];
@@ -241,4 +248,26 @@ function feedbackView(session){
   else head='Die richtige Antwort lautet „'+esc(q.answer)+'“.';
   const overrule=!right&&q.type==='input'&&q.lang==='de'&&session.answers[i]?'<button type="button" class="textbtn" data-act="overrule">Meine Antwort meint dasselbe</button>':'';
   return '<div class="feedback" role="status"><strong>'+head+'</strong><p>'+esc(q.why)+(retryLater?' Diese Aufgabe kommt am Ende der Runde noch einmal.':'')+'</p>'+overrule+'</div>';
+}
+
+function giveUp(){
+  const session=state.session;
+  if(!session||session.answers.length>session.index)return;
+  const q=session.questions[session.index];
+  if(q.type==='build')settleAnswer('',false);
+  else answerTyped('');
+}
+
+// Vorlesen über die Sprachausgabe des Browsers. Lateinische Stimmen gibt es selten, eine italienische kommt der Schulaussprache nahe.
+const canSpeak=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function';
+function speakLatin(text){
+  if(!canSpeak())return;
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  const voices=synth.getVoices();
+  const voice=voices.find(v=>/^la/i.test(v.lang))||voices.find(v=>/^it/i.test(v.lang));
+  if(voice){utterance.voice=voice;utterance.lang=voice.lang}else utterance.lang='it-IT';
+  utterance.rate=.85;
+  synth.speak(utterance);
 }

@@ -124,3 +124,13 @@ main{padding-bottom:calc(42px + env(safe-area-inset-bottom, 0px))}
 .museum-word strong{color:var(--gold)}
 @media(max-width:560px){.mastery-list{grid-template-columns:1fr}}
 .dialog-body .race-task{margin:4px 0 8px;padding:8px 12px;border-radius:8px;background:#302a22;color:#f7d8aa;font-weight:600;text-align:center;min-height:2.6em}
+.listen{min-height:36px;padding:5px 12px;margin:-10px 0 16px}
+.listen-mini{background:transparent;color:var(--gold);padding:4px;margin-left:6px;border-radius:6px;vertical-align:middle}
+.word-side{display:inline-flex;align-items:center;text-align:right}
+.build-line{min-height:56px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px dashed #555a55;border-radius:9px;margin-bottom:12px}
+.build-line.right{border:1px solid #93bba0;background:#27382b}
+.build-line.wrong{border:1px solid #df9c93;background:#3b2927}
+.build-pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.build-token{background:#272a29;border:1px solid #4a4e4a;border-radius:8px;padding:8px 12px;min-height:42px;font-size:1rem}
+.build-token.chosen{background:#3a3128;border-color:#7a5f45}
+.build-token:disabled{opacity:.3}
