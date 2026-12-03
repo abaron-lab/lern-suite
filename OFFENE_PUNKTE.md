@@ -1,15 +1,13 @@
 # Offene Punkte
 
-## Bilder zum Lernfortschritt in gemalter Qualität neu erstellen
+## Erledigt: Gemalte Bilder zum Lernfortschritt
 
-> **Platzhalter:** Die jetzigen Lektionswappen und die Stadtansicht sind vorläufig und **müssen ersetzt werden**.
+Die Strichzeichnungen aus PR #5 wurden durch gemalte Lektionswappen und ein Rom-Panorama ersetzt.
 
-**Stand:** Die Lektionswappen und die Stadt „Dein Rom wächst“ (PR #5, `atrium/emblems.js`) sind nur einfache Strichzeichnungen. Neben den gemalten Bildern des Spiels (`forum.webp`, `arena.webp`, `funde.webp`, `vitrine-*.webp`, `spiele.webp`) wirken sie deutlich schwächer. Sie sollen mit einem anderen Werkzeug (geplant: GPT Codex mit Bildgenerierung) neu gemacht werden.
-
-**Stil:** wie die vorhandenen Bilder: gemalt und realistisch, warmes Gold und Ocker auf dunklem Grund (#131515 bis #1c1e1e), Lichtakzent #f3ad77. Als WebP in `atrium/assets/` ablegen. `tools/build-offline.py` bindet `assets/*.webp` automatisch in die Offline-Datei ein.
+Die WebP-Dateien in `atrium/assets/` greifen Gold, Ocker und den dunklen Grund der bestehenden Bilder auf. `tools/build-offline.py` bindet sie automatisch in die Offline-Datei ein.
 
 ### 1. Lektionswappen (30 Stück)
-Ein rundes Medaillon pro Lektion, quadratisch, mindestens 256 × 256 px, freigestellt oder auf dunklem Grund. Am besten als Sprite-Sheet (z. B. 6 × 5), wie `funde.webp` als 3 × 3. Gebraucht wird jedes Motiv in drei Zuständen. Alternativ setzt CSS die Zustände um (Graustufen-Filter, Goldring, Lorbeer-Rahmen als eigenes Bild):
+Das Sprite-Sheet `lektionswappen.webp` enthält ein rundes Medaillon pro Lektion in einem Raster aus 6 × 5 Feldern mit je 256 × 256 px. CSS steuert die drei Zustände und legt den Lorbeerkranz als eigenes Bild über das Meistersiegel.
 - **offen:** ohne Siegel, grau und matt
 - **Siegel:** golden und leuchtend
 - **Meistersiegel:** golden mit Lorbeerkranz
@@ -48,7 +46,7 @@ Ein rundes Medaillon pro Lektion, quadratisch, mindestens 256 × 256 px, freiges
 | 30 | Nicht zum Kaiser geboren? | Lorbeerkranz |
 
 ### 2. „Dein Rom wächst“ (Stadtansicht im Lernweg)
-Ein breites Panorama (etwa 2160 × 390 px, Verhältnis 720 : 130) mit neun Bauwerken, die einzeln einblendbar sind: entweder als neun freigestellte Ebenen oder als Grundbild plus je ein Bild pro Ausbaustufe. Noch nicht gebaute Bauwerke erscheinen als blasse Umrisse oder Baugerüst. Meistersiegel setzen Sterne an den Nachthimmel. Die Sterne kann weiter der Code zeichnen.
+Auf dem Panorama `rom-panorama.webp` (2160 × 390 px) liegen neun freigestellte Gebäude. Bis zur Freischaltung ist nur der Umriss zu sehen. Jedes Meistersiegel setzt einen Stern an den Nachthimmel.
 
 | Siegel | Bauwerk | Position (von links) |
 |---|---|---|
@@ -63,4 +61,4 @@ Ein breites Panorama (etwa 2160 × 390 px, Verhältnis 720 : 130) mit neun Bauwe
 | 30 | Pantheon | 10. (ganz rechts) |
 
 ### Einbau
-Daten und Logik bleiben. In `atrium/emblems.js` liefern `emblemSvg()` und `cityScene()` die Bilder; dort die SVG-Pfade durch die neuen Bilder ersetzen, z. B. Sprite-Ausschnitt per `background-position` wie bei `.treasure-art`. Die Zustände steuern die CSS-Klassen `span.emblem.open|earned|master` in `atrium/style.css`.
+In `atrium/emblems.js` wählt `emblem()` den Bildausschnitt für die Lektion. `cityScene()` positioniert die Gebäude und zeichnet die Sterne anhand des Lernstands.
