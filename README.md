@@ -6,7 +6,9 @@ Atrium begleitet beide Bände von **ROMA A** (Lektionen 1–30) mit selbst erste
 
 - Zehn Aufgaben pro Tagesrunde: fällige Wiederholungen zuerst, dazu wenige neue Wörter. Falsch gelöste Aufgaben kommen am Rundenende noch einmal.
 - Neue Vokabeln werden angekreuzt. Sobald ein Wort zweimal gewusst wurde, wird es eingetippt. Falsche Antworten haben dieselbe Wortart, oft auch ein ähnlich aussehendes Wort.
-- Ein Lernweg mit einem Siegel pro Lektion und einer Urkunde zum Abschluss.
+- Lernformen im Wortschatz (Genitiv und Genus, Stammformen, Adjektivendungen). Bekannte Wörter fragen manchmal nach Genitiv, Genus oder Perfekt.
+- Ein Formen-Trainer erzeugt Aufgaben zu Deklination, Konjugation und KNG aus dem Wortschatz bis zur Unterrichtslektion. Zwei Formen-Aufgaben sind in jeder Tagesrunde.
+- Ein Lernweg mit einem Siegel pro Lektion (der Lektionscheck prüft Wörter, Grammatik und Formen) und einer Urkunde zum Abschluss.
 - Wagenrennen, fünf weitere Minispiele, 45 römische Fundstücke und eine Galerie für eigene Bodenmosaike.
 
 ### Starten

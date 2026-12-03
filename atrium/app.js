@@ -41,7 +41,7 @@ function storeProgress(key,progress){
 }
 const today=(offset=0)=>{let d=new Date();d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const longDate=()=>new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
-const bank=()=>[...vocabulary,...state.custom,...grammar];
+const bank=()=>[...vocabulary,...state.custom,...grammar,...formCards()];
 const available=()=>bank().filter(c=>c.lesson<=state.lesson);
 const studyPool=()=>available().filter(c=>state.scope!=='current'||c.lesson===state.lesson);
 const bandLabel=n=>n<=15?'Lektionen 1–15':'Lektionen 16–30';
@@ -61,8 +61,15 @@ return '<aside class="week"><div class="panel-title">'+ic('calendar')+'<h2>Deine
 function area(link,cls,icon,title,desc,foot){return '<a class="area '+cls+'" href="#'+link+'"><div class="tile">'+ic(icon)+'</div><h3>'+title+'</h3><p>'+desc+'</p><div class="card-foot">'+foot+'</div></a>'}
 function overview(){let ongoing=state.session;const pool=studyPool();return intro('Dein Lernraum','Salve! Bereit für eine kleine Runde Latein?',selectedLesson())+'<div class="primary-grid"><section class="hero"><img class="art" src="assets/forum.webp" alt=""><div class="hero-content"><div class="eyebrow">'+ic('sun')+' Tägliches Training</div><h2>Deine Tagesrunde</h2><p>'+roundPreview(pool)+'</p><div class="meta"><span>'+ic('clock')+' ca. 6 Min.</span><span>'+ic('stack')+' 10 Aufgaben</span></div>'+cta(ongoing?'Runde fortsetzen':'Training starten',ongoing?'resume':'daily')+'</div></section>'+week()+'</div>'+rewardOverview()+'<div class="section-heading"><h2>Deine Lernbereiche</h2></div><div class="areas">'+area('vokabeln','','book','Vokabeln','Übe lateinische Wörter und ihre Bedeutungen.',count(pool.filter(c=>c.kind==='v').length,'Vokabel','Vokabeln')+' im Lernset')+area('grammatik','blue','temple','Grammatik','Entdecke Formen, Endungen und Satzbau.',(state.scope==='current'?'Lektion '+state.lesson:count(state.lesson,'Lektion','Lektionen')+' freigeschaltet'))+area('wiederholen','purple','repeat','Wiederholen','Festige, was du schon einmal gelernt hast.',count(due().length,'Aufgabe','Aufgaben')+' fällig')+'</div><div class="statusline">'+ic('book')+' '+(state.scope==='current'?'Nur Lektion ':'Lernstoff bis Lektion ')+state.lesson+' <button class="textbtn" data-act="settings">Anpassen</button></div>'}
 function vocab(){let words=studyPool().filter(c=>c.kind==='v').sort((a,b)=>b.lesson-a.lesson);return intro('Vokabeln','Grundwortschatz und eigene Wörter für deinen Lernstoff.',selectedLesson())+'<section class="sheet"><div class="row"><h2>Dein Wortschatz</h2><div class="actions">'+soft('Wort ergänzen','add','plus')+cta('Vokabeln üben','vtrain')+'</div></div><label class="field">Wort suchen<input class="filter" id="search" type="search" placeholder="Latein oder Deutsch"></label><div class="library" id="wordlist">'+wordList(words)+'</div></section>'}
-function wordList(words){return words.map(w=>'<div class="entry"><div><small class="word-lesson">Lektion '+w.lesson+'</small><strong lang="la">'+esc(w.latin)+'</strong></div><span>'+esc(w.de)+'</span></div>').join('')||'<p>Kein passendes Wort gefunden.</p>'}
-function gram(){return intro('Grammatik','Übe die Grammatik deiner Auswahl oder starte eine einzelne Lektion.',selectedLesson())+'<section class="sheet">'+chapterNote(state.lesson)+'</section><section class="sheet"><div class="row"><h2>Deine Lektionen</h2>'+cta('Grammatik üben','gtrain')+'</div><div class="library">'+lessons.slice(0,state.lesson).map((t,i)=>state.scope==='current'&&i+1!==state.lesson?'':'<button class="entry" data-act="lesson-'+(i+1)+'"><div><span>Lektion '+(i+1)+'</span><br><strong>'+lessonTitles[i]+'</strong><br><span>'+t+'</span></div>'+ic('play')+'</button>').reverse().join('')+'</div></section>'}
+function wordList(words){return words.map(w=>{const form=lernform(w);return '<div class="entry"><div><small class="word-lesson">Lektion '+w.lesson+'</small><strong lang="la">'+esc(w.latin)+'</strong>'+(form&&form!==w.latin?'<small class="lernform" lang="la">'+esc(form)+'</small>':'')+'</div><span>'+esc(w.de)+'</span></div>'}).join('')||'<p>Kein passendes Wort gefunden.</p>'}
+function formsSheet(){
+  const cards=formCards().filter(c=>state.scope!=='current'||c.lesson===state.lesson);
+  if(!cards.length)return '';
+  const groups=[...new Set(cards.map(c=>c.topic.split(' · ')[0]))];
+  const sure=cards.filter(c=>(state.cards[c.id]?.level??0)>=3).length;
+  return '<section class="sheet"><div class="row"><div><div class="help-label"><h2>Formen-Trainer</h2>'+helpLink('formen')+'</div><p>Bilde und bestimme Formen mit deinen Vokabeln. '+sure+' von '+cards.length+' Formen sitzen schon sicher.</p></div>'+cta('Formen üben','forms')+'</div><div class="chips">'+groups.map(g=>'<span class="chip">'+esc(g)+'</span>').join('')+'</div></section>';
+}
+function gram(){return intro('Grammatik','Übe die Grammatik deiner Auswahl oder starte eine einzelne Lektion.',selectedLesson())+'<section class="sheet">'+chapterNote(state.lesson)+'</section>'+formsSheet()+'<section class="sheet"><div class="row"><h2>Deine Lektionen</h2>'+cta('Grammatik üben','gtrain')+'</div><div class="library">'+lessons.slice(0,state.lesson).map((t,i)=>state.scope==='current'&&i+1!==state.lesson?'':'<button class="entry" data-act="lesson-'+(i+1)+'"><div><span>Lektion '+(i+1)+'</span><br><strong>'+lessonTitles[i]+'</strong><br><span>'+t+'</span></div>'+ic('play')+'</button>').reverse().join('')+'</div></section>'}
 function review(){let items=due();return intro('Wiederholen','Hier findest du Wörter und Formen, die wieder an der Reihe sind.')+'<section class="sheet"><div class="row"><h2>'+count(items.length,'fällige Aufgabe','fällige Aufgaben')+'</h2>'+(items.length?cta('Wiederholung starten','review'):'')+'</div>'+(items.length?'<div class="library">'+items.map(c=>'<div class="entry"><strong>'+esc(c.latin||c.topic)+'</strong><span>'+(c.kind==='v'?'Vokabel':'Grammatik')+'</span></div>').join('')+'</div>':'<p class="empty">Alles aufgefrischt! Schwierige Aufgaben erscheinen hier direkt nach dem Üben. Richtig gelöste kommen mit etwas Abstand zurück.</p>'+cta('Tagesrunde starten','daily'))+'</section>'}
 let chartWeek=0;
 let chartDay;
@@ -151,6 +158,9 @@ function dialogTitle(t){return '<div class="row"><h2>'+t+'</h2><button class="cl
 const helpTopics={
   unterricht:['Wie stelle ich meine Unterrichtslektion ein?',
     'Tippe in der Übersicht auf „Deine Unterrichtslektion“. Wähle die Geschichte, bei der ihr gerade in der Klasse seid, und tippe auf „Lernstoff speichern“.'],
+  formen:['Was übt der Formen-Trainer?',
+    'Der Formen-Trainer nimmt Wörter aus deinem Wortschatz und lässt dich Formen bilden und bestimmen: zum Beispiel den Ablativ Plural von mons oder die 3. Person Plural Imperfekt von vocare.',
+    'Er übt nur, was ihr bis zu deiner Unterrichtslektion gelernt habt. Wenn du eine Form sicher kannst, kommt sie seltener. In jeder Tagesrunde sind zwei Formen-Aufgaben dabei. Auch im Lektionscheck kommen Formen vor.'],
   wiederholen:['Was passiert, wenn ich falsch antworte?',
     'Atrium zeigt dir die richtige Lösung und erklärt sie dir. Am Ende der Runde bekommst du die Aufgabe noch einmal. Am nächsten Tag kommt sie wieder dran.',
     'Richtig gelöste Aufgaben kommen mit wachsendem Abstand zurück: nach 1, 3, 7, 14 und 30 Tagen. So bleibt das Gelernte lange im Gedächtnis.'],
@@ -202,18 +212,24 @@ document.addEventListener('change',e=>{
 function addWord(){showDialog(dialogTitle('Eigene Vokabel')+'<form id="wordform"><p>Ergänze ein Wort aus deinem Buch oder Heft.</p><label class="field">Latein<input class="filter" name="latin" maxlength="90" required></label><label class="field">Deutsch<input class="filter" name="de" maxlength="140" required></label><label class="field">Lektion<select class="filter select" name="lesson">'+lessons.slice(0,state.lesson).map((t,i)=>'<option '+(i+1===state.lesson?'selected':'')+' value="'+(i+1)+'">'+(i+1)+'</option>').join('')+'</select></label><p class="form-error" role="alert" id="err"></p><button class="btn">Vokabel speichern</button></form>')}
 function ordered(pool){return mixed(pool).sort((a,b)=>priority(a)-priority(b))}
 function priority(c){let p=state.cards[c.id];if(!p)return 1;if(p.due<=today())return 0;return 2}
-function makeQ(c,wordPool=studyPool()){if(c.kind==='g')return {id:c.id,label:'Grammatik · Lektion '+c.lesson,prompt:c.prompt,answer:c.correct,options:mixed([c.correct,...c.wrong]),why:c.why};return vocabQuestion(c,wordPool)}
+function makeQ(c,wordPool=studyPool()){if(c.kind==='f')return formQuestion(c);if(c.kind==='g')return {id:c.id,label:'Grammatik · Lektion '+c.lesson,prompt:c.prompt,answer:c.correct,options:mixed([c.correct,...c.wrong]),why:c.why};return vocabQuestion(c,wordPool)}
 function begin(type){if(state.session){showDialog(dialogTitle('Runde fortsetzen?')+'<p>Du hast noch eine angefangene Runde. Bereits beantwortete Aufgaben zählen zu deinem Lernziel.</p><div class="actions">'+cta('Fortsetzen','resume')+soft('Neue Runde beginnen','replace-'+type)+'</div>');return}launch(type)}
 function launch(type){const pool=type==='review'?available():studyPool();let chosen,title;
 let checkLesson;
 if(type.startsWith('check-')){
   checkLesson=Number(type.slice(6));if(!Number.isInteger(checkLesson)||checkLesson<1||checkLesson>30)return;
   const chapter=bank().filter(c=>c.lesson===checkLesson);
+  // Die Formen werden mit dem Wortschatz bis zu dieser Lektion erzeugt.
+  const savedLesson=state.lesson;state.lesson=checkLesson;
+  const skills=ordered(formCards().filter(c=>c.lesson===checkLesson)).slice(0,2);
   const words=ordered(chapter.filter(c=>c.kind==='v')).slice(0,4);
-  const forms=ordered(chapter.filter(c=>c.kind==='g')).slice(0,4);
-  chosen=words.flatMap((w,i)=>[w,forms[i]]);title='Lektionscheck · L'+checkLesson;
+  const forms=[...skills,...ordered(chapter.filter(c=>c.kind==='g')).slice(0,4-skills.length)];
+  chosen=words.flatMap((w,i)=>[w,forms[i]]).filter(Boolean);title='Lektionscheck · L'+checkLesson;
+  state.session={title,checkLesson,kind:type,dueAtStart:0,questions:chosen.map(c=>makeQ(c,bank().filter(w=>w.lesson===checkLesson))),index:0,answers:[]};
+  state.lesson=savedLesson;save();go('training');return;
 }
 else if(type==='daily'){chosen=dailyRound(pool);title='Tagesrunde'}
+else if(type==='forms'){chosen=pickForRound(pool.filter(c=>c.kind==='f'),{size:8,fresh:3});title='Formen-Trainer'}
 else{let single=type.startsWith('lesson-');let cards=type==='review'?due():pool.filter(w=>single?w.kind==='g'&&w.lesson===Number(type.slice(7)):w.kind===(type==='vtrain'?'v':'g'));chosen=ordered(cards).slice(0,type==='review'?10:8);title=single?'Grammatik · Lektion '+type.slice(7):({review:'Wiederholung',vtrain:'Vokabeltraining',gtrain:'Grammatiktraining'})[type]}
 if(!chosen.length){go('wiederholen');return}const wordPool=checkLesson?bank().filter(c=>c.lesson===checkLesson):studyPool();state.session={title,checkLesson,kind:type,dueAtStart:due().length,questions:chosen.map(c=>makeQ(c,wordPool)),index:0,answers:[]};save();go('training')}
 function training(){let s=state.session;if(!s)return overview();const answered=s.answers.length>s.index;

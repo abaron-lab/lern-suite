@@ -2,7 +2,7 @@
 
 // Lernlogik der Übungsrunden: Dosierung, Antwortauswahl, Eintippen und Bewertung.
 
-const roundPlan={v:{size:6,fresh:4},g:{size:4,fresh:2}};
+const roundPlan={v:{size:6,fresh:4},g:{size:2,fresh:1},f:{size:2,fresh:1}};
 const reviewDays=[0,1,3,7,14,30];
 const typedFromLevel=2;
 const clearBonus=3;
@@ -29,11 +29,18 @@ function pickForRound(pool,{size,fresh:freshCap}){
 }
 function dailyRound(pool){
   const words=pickForRound(pool.filter(c=>c.kind==='v'),roundPlan.v);
-  const forms=pickForRound(pool.filter(c=>c.kind==='g'),roundPlan.g);
+  const skills=pickForRound(pool.filter(c=>c.kind==='f'),roundPlan.f);
+  const questions=pickForRound(pool.filter(c=>c.kind==='g'),{...roundPlan.g,size:roundPlan.g.size+roundPlan.f.size-skills.length});
+  // Grammatik und Formen abwechselnd zwischen die Vokabeln setzen.
+  const grammarSide=[];
+  for(let i=0;i<Math.max(questions.length,skills.length);i++){
+    if(questions[i])grammarSide.push(questions[i]);
+    if(skills[i])grammarSide.push(skills[i]);
+  }
   const round=[];
-  for(let i=0;i<Math.max(words.length,forms.length);i++){
+  for(let i=0;i<Math.max(words.length,grammarSide.length);i++){
     if(words[i])round.push(words[i]);
-    if(forms[i])round.push(forms[i]);
+    if(grammarSide[i])round.push(grammarSide[i]);
   }
   return round;
 }
@@ -116,7 +123,7 @@ function gradeSingle(question,reply){
   const given=foldAnswer(reply,question.lang);
   if(!given)return 'wrong';
   const tries=question.lang==='de'?[given,given.replace(/^(der|die|das|den|dem|ein|eine|einen) /,'')]:[given];
-  const variants=answerVariants(question.answer,question.lang);
+  const variants=answerVariants(question.accept||question.answer,question.lang);
   if(tries.some(t=>variants.includes(t)))return 'right';
   const close=tries.some(t=>variants.some(v=>{
     const allowed=v.length>=9?2:v.length>=4?1:0;
@@ -130,7 +137,11 @@ function vocabQuestion(c,wordPool){
   const typed=level>=typedFromLevel;
   const reverse=Math.random()<(level>=3?.5:typed?.3:.28);
   const from=reverse?'de':'latin', to=reverse?'latin':'de';
-  const base={id:c.id,label:'Vokabeln · Lektion '+c.lesson,answer:c[to],why:c.latin+' bedeutet „'+c.de+'“.'};
+  const form=lernform(c);
+  const base={id:c.id,label:'Vokabeln · Lektion '+c.lesson,answer:c[to],why:c.latin+' bedeutet „'+c.de+'“.'+(form&&form!==c.latin?' Lernform: '+form+'.':'')};
+  // Bekannte Wörter fragen manchmal nach der Lernform: Genitiv, Genus oder Perfekt.
+  const formAsk=level>=1&&Math.random()<.35?lernformQuestion(c):null;
+  if(formAsk)return {...base,label:'Lernform · Lektion '+c.lesson,...formAsk};
   if(typed)return {...base,type:'input',lang:reverse?'la':'de',
     prompt:reverse?'Schreibe auf Latein: „'+c.de+'“':'Was bedeutet „'+c.latin+'“? Schreibe es auf Deutsch.'};
   return {...base,prompt:reverse?'Wie heißt „'+c.de+'“ auf Latein?':'Was bedeutet „'+c.latin+'“?',

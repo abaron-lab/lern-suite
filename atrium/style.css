@@ -110,3 +110,5 @@ main{padding-bottom:calc(42px + env(safe-area-inset-bottom, 0px))}
 .typed-input.wrong{border-color:#df9c93;background:#3b2927}
 .retry-tag{margin-left:8px}
 .question-box .milestone{margin-top:14px}
+.lernform{display:block;color:var(--mute);font-size:.82rem;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
