@@ -36,6 +36,8 @@ function recordRound(s){
   const round={title:s.title,n:firstTries,score:firstTryScore(s),date:today()};
   if(retries.length){round.retries=retries.length;round.retryScore=retries.filter(([,i])=>isRight(s,i)).length}
   const score=round.score;
+  // Ein Duell verändert keinen Lernstand und bringt keine Belohnungen.
+  if(s.duel){round.duel={names:s.duel.names,scores:s.duel.scores};state.rounds.push(round);return}
   if((s.kind==='daily'||s.kind==='review')&&s.dueAtStart>0&&!due().length&&state.clearedDay!==today()){
     state.clearedDay=today();round.cleared=true;
     if(raceUnlockProgress()===9){state.raceCoins=raceCoins()+clearBonus;round.clearCoins=clearBonus}
@@ -55,6 +57,7 @@ function recordRound(s){
   round.newMasters=awardMasters();
   if(!round.newMasters.length)delete round.newMasters;
   if(!s.checkLesson){const coins=fortune(round);if(coins)round.fortune=coins}
+  if(examCheck())round.examReady=true;
   state.rounds.push(round);
 }
 function checkResult(r){

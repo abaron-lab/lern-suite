@@ -169,6 +169,7 @@ function firstTryScore(session){
 // Speichert eine Antwort, aktualisiert den Karteikasten und reiht falsche Aufgaben am Rundenende noch einmal ein.
 function settleAnswer(given,correct,note){
   const session=state.session, i=session.index, question=session.questions[i];
+  if(session.duel)return settleDuel(given,correct);
   session.answers.push(given);
   (session.results??=[])[i]=correct;
   if(note)(session.notes??={})[i]=note;
@@ -176,7 +177,7 @@ function settleAnswer(given,correct,note){
   (session.before??={})[i]=oldLevel;
   if(raceUnlockProgress()===9)state.raceCoins=raceCoins()+coinValue(question,correct);
   const level=correct?Math.min(oldLevel+1,5):0;
-  state.cards[question.id]={level,due:today(reviewDays[level])};
+  scheduleCard(question.id,level,oldLevel);
   if(!correct&&!isRetry(question)){
     session.questions.push({...question,retry:true,...(question.options?{options:mixed(question.options)}:{})});
   }
@@ -188,6 +189,13 @@ function settleAnswer(given,correct,note){
   save();
   render(false);
   revealTrainingAction(main.querySelector('[data-act="next"]'));
+}
+// Speichert den neuen Lernstand. Vor einer Klassenarbeit rückt die nächste Wiederholung vor den Termin.
+function scheduleCard(id,level,oldLevel){
+  const card=typeof examActive==='function'&&examActive()?bank().find(c=>c.id===id):null;
+  const due=today(reviewDays[level]);
+  state.cards[id]={level,due:card?examDue(card,due):due};
+  if(level>=sureLevel&&oldLevel<sureLevel){const day=today();(state.sureLog??={})[day]=(state.sureLog[day]||0)+1}
 }
 function answerTyped(reply){
   const session=state.session;
@@ -210,7 +218,7 @@ function overruleAnswer(){
   const retry=session.questions.findIndex((q,j)=>j>i&&isRetry(q)&&q.id===question.id);
   if(retry>=0)session.questions.splice(retry,1);
   const level=Math.min((session.before?.[i]??0)+1,5);
-  state.cards[question.id]={level,due:today(reviewDays[level])};
+  scheduleCard(question.id,level,session.before?.[i]??0);
   const results=state.dayResults?.[today()];
   if(results&&results.incorrect>0){results.incorrect--;results.correct++}
   if(raceUnlockProgress()===9&&!isRetry(question))state.raceCoins=raceCoins()+1;
@@ -223,7 +231,8 @@ function questionView(session){
   const i=session.index, q=session.questions[i], answered=session.answers.length>i;
   const retryTag=isRetry(q)?'<span class="smalltag retry-tag">'+ic('repeat')+' Zweiter Versuch</span>':'';
   let body;
-  if(q.type==='build')body=buildView(session);
+  if(q.type==='oral')body=oralView(session);
+  else if(q.type==='build')body=buildView(session);
   else if(q.type==='input'){
     const given=session.answers[i], right=answered&&isRight(session,i);
     body='<form id="typed" class="typed-answer" autocomplete="off"><label class="sr-only" for="reply">Deine Antwort</label>'+
@@ -239,7 +248,7 @@ function questionView(session){
 }
 function feedbackView(session){
   const i=session.index, q=session.questions[i], right=isRight(session,i), note=session.notes?.[i];
-  const retryLater=!right&&!isRetry(q);
+  const retryLater=!right&&!isRetry(q)&&!session.duel;
   let head;
   if(right&&session.overruled?.[i])head='Als richtig gewertet.';
   else if(right&&note==='close')head='Richtig! Achte auf die Schreibweise: „'+esc(q.answer)+'“.';

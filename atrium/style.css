@@ -134,3 +134,8 @@ main{padding-bottom:calc(42px + env(safe-area-inset-bottom, 0px))}
 .build-token{background:#272a29;border:1px solid #4a4e4a;border-radius:8px;padding:8px 12px;min-height:42px;font-size:1rem}
 .build-token.chosen{background:#3a3128;border-color:#7a5f45}
 .build-token:disabled{opacity:.3}
+.exam-banner{margin-bottom:20px;border-color:#4c4061;background:linear-gradient(120deg,#2a2533,#1c1e1e 70%)}.exam-banner .eyebrow{color:#c9b3e6}.exam-banner h2{margin:6px 0 4px}.exam-banner .mastery-track{max-width:360px;margin-top:10px}
+.oral-solution{display:grid;gap:4px;padding:16px 18px;margin:0 0 16px;border:1px solid #5b4c34;border-radius:10px;background:#2a251e}.oral-solution strong{font-size:1.3rem;color:var(--gold)}.oral-solution span{color:#d8cbbd;font-style:italic}
+.duel-score{display:grid;gap:4px;margin:16px 0;padding:16px 18px;border:1px solid #5b4c34;border-radius:10px;background:#332c20}.duel-score strong{font:1.7rem var(--serif);color:var(--gold)}.duel-score span{font-size:1.05rem;color:#efc487}
+.week-report{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 10px}.week-report div{border:1px solid var(--line);border-radius:9px;background:#202322;padding:12px 14px}.week-report strong{display:block;font:1.8rem var(--serif);color:var(--gold)}.week-report small{color:var(--mute)}
+@media(max-width:560px){.week-report{grid-template-columns:1fr 1fr}}
